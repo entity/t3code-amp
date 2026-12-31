@@ -1309,7 +1309,7 @@ it("replaces only the left sidebar in screenshot mode", async () => {
       "[data-slot=sidebar-inner]",
       "[data-thread-browser]",
       "[data-slot=sidebar-content]",
-      "[data-thread-rail]",
+      "[data-sidebar=footer]",
       "[data-chat-header]",
       "[data-slot=composer-host]",
       "[data-thread-details-panel=inline]",
@@ -1321,6 +1321,12 @@ it("replaces only the left sidebar in screenshot mode", async () => {
       return { selector, x, y, width, height };
     });
   const originalLayout = layout();
+  const more = page.getByRole("button", { name: "More actions", exact: true }).first();
+  await userEvent.click(more);
+  await expect.element(page.getByRole("menuitem", { name: "Add project" })).toBeVisible();
+  await expect.element(page.getByRole("menuitem", { name: "New thread in project" })).toBeVisible();
+  await userEvent.keyboard("{Escape}");
+  expect(document.querySelector("[data-sidebar=footer]")?.contains(camera.element())).toBe(true);
   const composer = editor.element();
   const details = document.querySelector("[data-thread-details-panel=inline]");
   const sidebar = () => document.querySelector("[data-thread-browser]")!;

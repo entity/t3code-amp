@@ -81,17 +81,7 @@ import {
 } from "@t3tools/client-runtime/environment";
 import { resolveListedAncestorThreadRef } from "@t3tools/client-runtime/state/threads";
 
-import {
-  ChevronDownIcon,
-  ListFilterIcon,
-  PlusIcon,
-  XIcon,
-  MessageSquareIcon,
-  SearchIcon,
-  FoldersIcon,
-  SquarePenIcon,
-  EllipsisIcon,
-} from "lucide-react";
+import { ChevronDownIcon, ListFilterIcon, PlusIcon, XIcon } from "lucide-react";
 import {
   memo,
   useEffect,
@@ -129,11 +119,7 @@ import { isMacPlatform } from "~/lib/utils";
 import { readLocalApi } from "../localApi";
 import { configuredHostedAppUrl } from "../hostedPairing";
 import { useSidebarPendingFileDropStore } from "../sidebarPendingFileDropStore";
-import {
-  ScreenshotSidebar,
-  ScreenshotToggle,
-  useScreenshotMode,
-} from "./sidebar/ScreenshotSidebar";
+import { ScreenshotSidebar, useScreenshotMode } from "./sidebar/ScreenshotSidebar";
 import { SidebarFolderDrop } from "./sidebar/SidebarFolderDrop";
 import {
   pickableProjectGroups,
@@ -3807,62 +3793,6 @@ function LiveSidebar({ routeReveal }: { routeReveal: SidebarRouteReveal }) {
   return (
     <SidebarFolderDrop>
       <SidebarChromeHeader isElectron={isElectron} />
-      {!isMobile && (
-        <div data-thread-rail="" role="group" aria-label={gt`Thread navigation`}>
-          <Button
-            variant="ghost"
-            size="icon-xl"
-            aria-label={gt`Threads`}
-            title={gt`Threads`}
-            aria-pressed={!isSearchingThreads}
-            onClick={() => {
-              clearThreadSearch();
-              scrollSidebarToTop(sidebarContentRef.current);
-            }}
-          >
-            <MessageSquareIcon />
-          </Button>
-          <Button
-            variant="ghost"
-            size="icon-xl"
-            aria-label={gt`Search threads`}
-            title={gt`Search threads`}
-            aria-pressed={isSearchingThreads}
-            onClick={() => threadSearchInputRef.current?.focus()}
-          >
-            <SearchIcon />
-          </Button>
-          <Button
-            variant="ghost"
-            size="icon-xl"
-            aria-label={gt`Add project`}
-            title={gt`Add project`}
-            onClick={openAddProjectCommandPalette}
-          >
-            <FoldersIcon />
-          </Button>
-          <Button
-            variant="ghost"
-            size="icon-xl"
-            aria-label={gt`New thread in project`}
-            title={gt`New thread in project`}
-            onClick={() => openCommandPalette({ open: "new-thread-in" })}
-          >
-            <SquarePenIcon />
-          </Button>
-          <Button
-            variant="ghost"
-            size="icon-xl"
-            aria-label={gt`Project filters`}
-            title={gt`Project filters`}
-            disabled={projects.length === 0 && excludedIds.length === 0}
-            onClick={() => projectScopeTriggerRef.current?.click()}
-          >
-            <EllipsisIcon />
-          </Button>
-          <ScreenshotToggle />
-        </div>
-      )}
       <SidebarContent
         ref={sidebarContentRef}
         className={cn(

@@ -1,7 +1,7 @@
 import { TopStatusIcon } from "./SidebarThreadRow";
 import { PullRequestGlyph } from "../pullRequest/pullRequestIcons";
 import { cn } from "~/lib/utils";
-import { Fragment, useRef, useState } from "react";
+import { Fragment, useState } from "react";
 import beachIcon from "./atobeach.svg";
 import { ProjectMark } from "./ProjectMark";
 import { useGT } from "gt-react";
@@ -12,8 +12,6 @@ import {
   BotIcon,
   ChevronDownIcon,
   EllipsisIcon,
-  FoldersIcon,
-  MessageSquareIcon,
   SearchIcon,
   SquarePenIcon,
   SettingsIcon,
@@ -26,7 +24,15 @@ import {
 } from "lucide-react";
 import { create } from "zustand";
 import { Button } from "../ui/button";
-import { SidebarContent, SidebarGroup, SidebarMenuButton, SidebarInput } from "../ui/sidebar";
+import {
+  SidebarFooter,
+  SidebarMenu,
+  SidebarMenuItem,
+  SidebarContent,
+  SidebarGroup,
+  SidebarMenuButton,
+  SidebarInput,
+} from "../ui/sidebar";
 
 export const useScreenshotMode = create<boolean>(() => false);
 
@@ -78,9 +84,9 @@ export function ScreenshotToggle() {
   const enabled = useScreenshotMode();
   const label = gt`Screenshot mode`;
   return (
-    <Button
-      variant="ghost"
-      size="icon-xl"
+    <SidebarMenuButton
+      size="icon"
+      isActive={enabled}
       title={label}
       aria-label={label}
       aria-pressed={enabled}
@@ -89,7 +95,7 @@ export function ScreenshotToggle() {
       }}
     >
       <CameraIcon />
-    </Button>
+    </SidebarMenuButton>
   );
 }
 
@@ -98,7 +104,6 @@ export function ScreenshotSidebar() {
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState("");
   const [filters, setFilters] = useState(false);
-  const search = useRef<HTMLInputElement>(null);
   const visible = projects.filter(
     ({ name, thread, host }) =>
       (!filter || name === filter) &&
@@ -115,42 +120,6 @@ export function ScreenshotSidebar() {
   return (
     <div data-thread-browser="" className="relative flex min-h-0 flex-1 flex-col">
       <div className="drag-region h-[var(--workspace-topbar-height)] shrink-0" />
-      <div data-thread-rail="">
-        <Button
-          variant="ghost"
-          size="icon-xl"
-          aria-label={gt`Threads`}
-          aria-pressed={!query}
-          onClick={reset}
-        >
-          <MessageSquareIcon />
-        </Button>
-        <Button
-          variant="ghost"
-          size="icon-xl"
-          aria-label={gt`Search threads`}
-          aria-pressed={!!query}
-          onClick={() => search.current?.focus()}
-        >
-          <SearchIcon />
-        </Button>
-        <Button variant="ghost" size="icon-xl" aria-label={gt`Add project`} disabled>
-          <FoldersIcon />
-        </Button>
-        <Button variant="ghost" size="icon-xl" aria-label={gt`New thread in project`} disabled>
-          <SquarePenIcon />
-        </Button>
-        <Button
-          variant="ghost"
-          size="icon-xl"
-          aria-label={gt`Project filters`}
-          aria-expanded={filters}
-          onClick={() => setFilters(!filters)}
-        >
-          <EllipsisIcon />
-        </Button>
-        <ScreenshotToggle />
-      </div>
       <SidebarContent
         className="min-h-full"
         fixedHeader={
@@ -159,7 +128,6 @@ export function ScreenshotSidebar() {
               <div className="flex h-8 min-w-0 flex-1 items-center gap-2 px-2 text-sm font-medium">
                 <SearchIcon className="size-4 shrink-0" />
                 <SidebarInput
-                  ref={search}
                   nativeInput
                   type="search"
                   aria-label={gt`Search threads`}
@@ -321,17 +289,38 @@ export function ScreenshotSidebar() {
           </div>
         </SidebarGroup>
       </SidebarContent>
-      <div
-        aria-hidden
-        className="flex h-11 shrink-0 items-center gap-5 px-4 text-sidebar-muted-foreground"
-      >
-        <div className="md:hidden">
-          <ScreenshotToggle />
-        </div>
-        <SettingsIcon className="size-4" />
-        <ChartNoAxesColumnIcon className="size-4" />
-        <GiftIcon className="size-4" />
-      </div>
+      <SidebarFooter>
+        <SidebarMenu className="flex-row items-center">
+          <SidebarMenuItem>
+            <SidebarMenuButton disabled size="icon" aria-label={gt`Settings`}>
+              <SettingsIcon />
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+          <SidebarMenuItem>
+            <ScreenshotToggle />
+          </SidebarMenuItem>
+          <SidebarMenuItem>
+            <SidebarMenuButton disabled size="icon" aria-label={gt`Usage`}>
+              <ChartNoAxesColumnIcon />
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+          <SidebarMenuItem>
+            <SidebarMenuButton disabled size="icon" aria-label={gt`Wrapped 2026`}>
+              <GiftIcon />
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+          <SidebarMenuItem>
+            <SidebarMenuButton
+              size="icon"
+              aria-label={gt`More actions`}
+              aria-expanded={filters}
+              onClick={() => setFilters(!filters)}
+            >
+              <EllipsisIcon />
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+        </SidebarMenu>
+      </SidebarFooter>
     </div>
   );
 }
