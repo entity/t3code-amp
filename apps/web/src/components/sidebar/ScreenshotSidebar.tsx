@@ -2,6 +2,7 @@ import { TopStatusIcon } from "./SidebarThreadRow";
 import { PullRequestGlyph } from "../pullRequest/pullRequestIcons";
 import { cn } from "~/lib/utils";
 import { Fragment, useRef, useState } from "react";
+import beachIcon from "./atobeach.svg";
 import { ProjectMark } from "./ProjectMark";
 import { useGT } from "gt-react";
 import {
@@ -32,9 +33,6 @@ export const useScreenshotMode = create<boolean>(() => false);
 const projects = [
   {
     name: "AtoBeach",
-    request: "Can we filter by walking time?",
-    reply:
-      "The filters now use the walking route to the beach entrance, so a cliff won’t count as a shortcut.",
     icon: UmbrellaIcon,
     color: "#59d4be",
     thread: "Improve the beach search filters",
@@ -45,9 +43,6 @@ const projects = [
   },
   {
     name: "Personal site",
-    request: "Could we organise the archive by year?",
-    reply:
-      "I grouped the posts by year and placed the newest entries first. The existing links still work.",
     icon: FeatherIcon,
     color: "#efb76a",
     thread: "Refresh the writing archive",
@@ -58,8 +53,6 @@ const projects = [
   },
   {
     name: "Atlas",
-    request: "",
-    reply: "",
     icon: MapIcon,
     color: "#bdabef",
     thread: "Polish map controls",
@@ -70,9 +63,6 @@ const projects = [
   },
   {
     name: "Darkroom",
-    request: "Can we preview an entire roll on one page?",
-    reply:
-      "I laid out six frames per row with the frame number underneath each photo. Portraits keep their original aspect ratio.",
     icon: ApertureIcon,
     color: "#e68a9d",
     thread: "Build contact sheets for film scans",
@@ -82,9 +72,6 @@ const projects = [
     pr: 68,
   },
 ] as const;
-
-const defaultProject = projects[2];
-export const useSampleProject = create<(typeof projects)[number]>(() => defaultProject);
 
 export function ScreenshotToggle() {
   const gt = useGT();
@@ -98,7 +85,6 @@ export function ScreenshotToggle() {
       aria-label={label}
       aria-pressed={enabled}
       onClick={() => {
-        useSampleProject.setState(defaultProject, true);
         useScreenshotMode.setState(!enabled);
       }}
     >
@@ -108,7 +94,7 @@ export function ScreenshotToggle() {
 }
 
 export function ScreenshotSidebar() {
-  const selected = useSampleProject();
+  const [selected, setSelected] = useState<(typeof projects)[number]>(projects[0]);
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState("");
   const [filters, setFilters] = useState(false);
@@ -186,8 +172,7 @@ export function ScreenshotSidebar() {
                   }}
                   onKeyDown={(event) => {
                     if (event.key === "Escape") reset();
-                    if (event.key === "Enter" && visible[0])
-                      useSampleProject.setState(visible[0], true);
+                    if (event.key === "Enter" && visible[0]) setSelected(visible[0]);
                   }}
                 />
               </div>
@@ -271,7 +256,7 @@ export function ScreenshotSidebar() {
                     <li data-thread-item={thread}>
                       <button
                         type="button"
-                        onClick={() => useSampleProject.setState(project, true)}
+                        onClick={() => setSelected(project)}
                         data-sidebar-row={thread}
                         aria-current={active ? "page" : undefined}
                         className={cn(
@@ -283,7 +268,15 @@ export function ScreenshotSidebar() {
                         )}
                       >
                         <div className="flex h-6 min-w-0 items-center gap-2.5">
-                          <ProjectMark color={color} />
+                          {project.name === "AtoBeach" ? (
+                            <img
+                              src={beachIcon}
+                              alt=""
+                              className="size-4 shrink-0 object-contain"
+                            />
+                          ) : (
+                            <ProjectMark color={color} />
+                          )}
                           <span className={cn("min-w-0 flex-1 truncate", active && "font-medium")}>
                             {thread}
                           </span>

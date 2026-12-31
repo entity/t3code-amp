@@ -1282,7 +1282,7 @@ it("leaves a deleted thread's link when the environment has no other threads", a
   expect(await leftDeletedThread.promise).toBe("/");
 });
 
-it("hides real messages and the composer in screenshot mode and restores the draft", async () => {
+it("replaces only the left sidebar in screenshot mode", async () => {
   using stack = new DisposableStack();
   const style = document.createElement("style");
   style.textContent = appCss + ampCss;
@@ -1321,20 +1321,18 @@ it("hides real messages and the composer in screenshot mode and restores the dra
       return { selector, x, y, width, height };
     });
   const originalLayout = layout();
+  const composer = editor.element();
+  const details = document.querySelector("[data-thread-details-panel=inline]");
+  const sidebar = () => document.querySelector("[data-thread-browser]")!;
+  expect(sidebar().textContent).toContain("Private roadmap");
   await userEvent.click(camera);
   try {
-    await expect
-      .element(page.getByText("Private roadmap", { exact: true }))
-      .not.toBeInTheDocument();
-    await expect.element(answer).not.toBeInTheDocument();
-    await expect.element(editor).not.toBeInTheDocument();
-    await expect
-      .element(page.getByText("Nice. Can we keep the keyboard shortcuts too?"))
-      .toBeVisible();
-    await expect
-      .element(page.getByText("MapControls.tsx", { exact: true }))
-      .not.toBeInTheDocument();
-    await expect.element(page.getByText("Polish map controls").first()).toBeVisible();
+    expect(sidebar().textContent).not.toContain("Private roadmap");
+    await expect.element(title).toBeVisible();
+    await expect.element(answer).toBeVisible();
+    expect(editor.element()).toBe(composer);
+    expect(document.querySelector("[data-thread-details-panel=inline]")).toBe(details);
+    await expect.element(editor).toHaveTextContent("Unsent private notes");
     expect(layout()).toEqual(originalLayout);
     const toggle = page.getByRole("button", { name: "Toggle thread details panel" });
     await userEvent.click(toggle);
@@ -1357,10 +1355,13 @@ it("hides real messages and the composer in screenshot mode and restores the dra
       .element(page.getByText("Build contact sheets for film scans"))
       .not.toBeInTheDocument();
     await userEvent.click(beach);
-    await expect.element(page.getByText("Can we filter by walking time?")).toBeVisible();
+    await expect.element(answer).toBeVisible();
     await userEvent.fill(search, "");
     await userEvent.click(page.getByRole("button", { name: /^Polish map controls/ }));
-    await userEvent.hover(page.getByText("Nice. Can we keep the keyboard shortcuts too?"));
+    await userEvent.click(beach);
+    await userEvent.hover(answer);
+    expect(editor.element()).toBe(composer);
+    await expect.element(title).toBeVisible();
     await expect.element(page.getByText("AtoBeach", { exact: true }).first()).toBeVisible();
     await expect.element(page.getByText("Personal site", { exact: true })).toBeVisible();
     await expect.element(page.getByText("Beep Boop").first()).toBeVisible();
@@ -1371,9 +1372,7 @@ it("hides real messages and the composer in screenshot mode and restores the dra
   await expect.element(title).toBeVisible();
   await expect.element(answer).toBeVisible();
   await expect.element(editor).toHaveTextContent("Unsent private notes");
-  await expect
-    .element(page.getByText("Nice. Can we keep the keyboard shortcuts too?"))
-    .not.toBeInTheDocument();
+  expect(sidebar().textContent).toContain("Private roadmap");
   await expect.element(page.getByText("Polish map controls")).not.toBeInTheDocument();
 });
 

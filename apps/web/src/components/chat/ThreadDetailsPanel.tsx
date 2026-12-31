@@ -14,7 +14,6 @@ import GitActionsControl from "../GitActionsControl";
 import ProjectScriptsControl, { type ProjectScriptActionResult } from "../ProjectScriptsControl";
 import { T } from "gt-react";
 import { useState, type ComponentProps, type ReactNode } from "react";
-import { useScreenshotMode } from "../sidebar/ScreenshotSidebar";
 import { ThreadDetailsCard } from "./ThreadDetailsCard";
 import { OpenInPicker } from "./OpenInPicker";
 import { ThreadDetailsMachineLoad } from "./ThreadDetailsMachineLoad";
@@ -111,7 +110,6 @@ const scratchWorkspaceRootAtomFamily = Atom.family((environmentId: EnvironmentId
 );
 
 export function ThreadDetailsPanel(props: ThreadDetailsPanelProps) {
-  const screenshotMode = useScreenshotMode();
   const visible = useClientSettings(resolveThreadDetailsVisibility);
   const order = useClientSettings(resolveThreadDetailsOrder);
   const [menuPosition, setMenuPosition] = useState<{ x: number; y: number } | null>(null);
@@ -360,26 +358,6 @@ export function ThreadDetailsPanel(props: ThreadDetailsPanelProps) {
             <ThreadDetailsMachineLoad environmentId={props.environmentId} />
           ) : null,
         };
-        // Keep the live machine, server and usage controls. Project and thread labels can
-        // identify private work even when the timeline and sidebar are anonymised.
-        if (screenshotMode) {
-          blocks.workspace = null;
-          blocks.openIn = null;
-          blocks.git = null;
-          blocks.repositories = null;
-          blocks.automations = null;
-          blocks.relationships = null;
-          blocks.tasks = null;
-          blocks.branch = visible.branch ? (
-            <ThreadDetailsThreadPrRows
-              threadRef={activeThreadRef}
-              project={project}
-              composerTarget={props.composerDraftTarget}
-              screenshotMode
-            />
-          ) : null;
-          if (props.activeProjectScripts?.length || t3File.scripts?.length) blocks.scripts = null;
-        }
         return (
           <>
             <div className="group/details-items">
