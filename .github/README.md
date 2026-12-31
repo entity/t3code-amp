@@ -25,6 +25,8 @@ When your desktop version changes, check that the release marker matches it. Fro
 
 The [stylesheet](../apps/web/src/ampcode.css) contains the palette and layout adjustments. The scripts in [apps/web/amp](../apps/web/amp/) are specific to the maintainer’s Mac and push to the maintainer’s repository. Skip them for a local installation.
 
+To try the composer with sample data, run `pnpm --dir apps/web run dev` and open `/amp-preview.html` on the local URL it prints. The preview is excluded from desktop builds.
+
 ## Credits
 
 Derived from [T3 Code](https://github.com/pingdotgg/t3code). See the [MIT license](../LICENSE) for source code and the [upstream trademark policy](../TRADEMARK.md) for branding.
