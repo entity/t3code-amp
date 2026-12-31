@@ -546,7 +546,7 @@ svg.lucide {
     pointer-events: none;
     inset-inline: -10px;
     bottom: -2px;
-    height: 12px;
+    height: 11px;
     --curve: transparent 8.5px, var(--toolbar-border) 9px 9.5px, var(--background) 10px;
     background:
       radial-gradient(circle at top left, var(--curve)) left / 10px 100% no-repeat,
