@@ -91,7 +91,6 @@ html:root[data-theme-id]:not(.dark) {
   --app-scrollbar-thumb-hover: rgba(11, 13, 11, 0.28);
   --amp-composer-bg: #fcfcfc;
   --amp-composer-border: rgba(11, 13, 11, 0.14);
-  --amp-composer-focus-border: rgba(79, 132, 87, 0.45);
   --amp-bubble-border: rgba(11, 13, 11, 0.08);
 }
 
@@ -167,7 +166,6 @@ html:root[data-theme-id].dark {
   --app-scrollbar-thumb-hover: rgba(156, 164, 156, 0.36);
   --amp-composer-bg: #080d0c;
   --amp-composer-border: rgba(246, 255, 245, 0.11);
-  --amp-composer-focus-border: rgba(151, 204, 154, 0.36);
   --amp-bubble-border: rgba(246, 255, 245, 0.075);
 }
 
@@ -372,32 +370,13 @@ svg.lucide {
 
 [data-slot="composer-host"] {
   background-color: var(--amp-composer-bg);
-  border-radius: 16px;
-  transition:
-    border-color 160ms ease,
-    box-shadow 160ms ease;
+  border-radius: 1.15rem;
+  box-shadow: none;
 }
 
 [data-slot="composer-host"]::after {
   border-color: var(--amp-composer-border);
-}
-
-[data-slot="composer-host"]:focus-within::after {
-  border-color: var(--amp-composer-focus-border);
-}
-
-.dark [data-slot="composer-host"] {
-  box-shadow: 0 2px 14px rgba(0, 0, 0, 0.28);
-}
-
-.dark [data-slot="composer-host"]:focus-within {
-  box-shadow:
-    0 2px 16px rgba(0, 0, 0, 0.36),
-    0 0 0 1px rgba(151, 204, 154, 0.14);
-}
-
-:root:not(.dark) [data-slot="composer-host"] {
-  box-shadow: 0 1px 6px rgba(11, 13, 11, 0.04);
+  box-shadow: none;
 }
 
 .composer-tiptap {
@@ -615,13 +594,4 @@ svg.lucide {
 .dark [data-user-message-bubble] {
   background: linear-gradient(110deg, #29312c, #252530);
   color: #d1e7d0;
-}
-.dark [data-slot="composer-host"] {
-  box-shadow: none;
-}
-[data-slot="composer-host"] {
-  border-radius: 1.15rem;
-}
-[data-slot="composer-host"]:focus-within::after {
-  border-color: var(--amp-composer-border);
 }
