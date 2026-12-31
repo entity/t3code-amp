@@ -24,13 +24,15 @@ export function resolveThreadDetailsCardLayout({
   container: { width: number; height: number };
   // While a panel animates the container, the card fits only if it fits at both ends.
   narrowestWidth?: number;
-  /** The measured --thread-details-panel-width, which scales with the interface font size. */
+  /** The measured inline slot width, or zero for popover-only layouts. */
   width: number;
   lane: { padding: number; minChatWidth: number };
   frame: PreviewMiniPlayerFrame | null;
   overlapsDetailsCard?: boolean;
   topInset?: number;
 }) {
+  // A zero-width inline slot keeps thread details available from the toolbar popover.
+  if (width <= 0) return null;
   const gap = THREAD_DETAILS_CARD_GAP;
   const x = container.width - width - gap;
   // The transition ends are sampled once, so a resize mid-animation can leave them

@@ -15,7 +15,8 @@ import {
 } from "@t3tools/client-runtime/state/runtime";
 import { T, useGT, useMessages, Var } from "gt-react";
 import { scratchProjectDefaultLabel } from "@t3tools/client-runtime/state/scratch-project-title";
-import { ChevronDownIcon } from "lucide-react";
+import { Button } from "../ui/button";
+import { EllipsisIcon, PlusIcon } from "lucide-react";
 import {
   memo,
   useEffect,
@@ -446,10 +447,10 @@ export const ChatHeader = memo(function ChatHeader({
               <h2 className="min-w-0" dir={textDirection(activeThreadTitle)}>
                 <WorkspaceBreadcrumbText>{activeThreadTitle}</WorkspaceBreadcrumbText>
               </h2>
-              <ChevronDownIcon
+              <EllipsisIcon
                 aria-hidden
                 data-thread-title-chevron
-                className="size-3.5 shrink-0 text-muted-foreground opacity-0 transition-opacity group-hover/thread-title:opacity-100 group-focus-visible/thread-title:opacity-100"
+                className="size-3.5 shrink-0 text-muted-foreground"
               />
             </SharedTooltipTrigger>
           ) : (
@@ -468,7 +469,7 @@ export const ChatHeader = memo(function ChatHeader({
           )}
           {renamingTitle === null && activeThreadLinkOrigin ? (
             <SharedTooltipTrigger
-              render={<Badge variant="info" size="sm" />}
+              render={<Badge variant="info" size="sm" data-thread-origin="" />}
               label={
                 <>
                   <T>
@@ -484,6 +485,19 @@ export const ChatHeader = memo(function ChatHeader({
             </SharedTooltipTrigger>
           ) : null}
         </WorkspaceBreadcrumbItem>
+        {onNewThreadInProject && activeProject ? (
+          <li data-new-thread-tab="" className="hidden shrink-0 md:flex">
+            <Button
+              variant="ghost-muted"
+              size="icon-sm"
+              aria-label={gt`New thread in current project`}
+              title={gt`New thread in current project`}
+              onClick={onNewThreadInProject}
+            >
+              <PlusIcon />
+            </Button>
+          </li>
+        ) : null}
       </WorkspaceBreadcrumb>
       {isServerThread ? <GuestShareIndicator threadRef={activeThreadRef} /> : null}
     </div>
