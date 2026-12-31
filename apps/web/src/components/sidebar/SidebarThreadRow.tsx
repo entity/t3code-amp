@@ -114,6 +114,7 @@ import {
 import {
   animateSidebarLayoutChanges,
   resolveSidebarRowAccessibility,
+  sidebarThreadTitle,
   type SidebarDropVerb,
   type SidebarSection,
   resolveThreadLastVisitedAt,
@@ -1386,6 +1387,13 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
     (["top", "middle", "bottom"] as const).some((line) =>
       props.layout[line].some((token) => token.id === "title" && token.form === "wrap"),
     );
+  const shows = (id: SidebarRowItemId) => !props.layout.hidden.some((token) => token.id === id);
+  const displayTitle = sidebarThreadTitle(
+    thread.title,
+    variant === "outline" && shows("issues") && thread.issues?.length === 1
+      ? thread.issues[0]?.displayKey
+      : undefined,
+  );
   const title = isRenaming ? (
     <ThreadRenameInput
       title={renamingTitle}
@@ -1432,11 +1440,11 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
                       : "text-secondary-label/70",
               ),
       )}
-      dir={textDirection(thread.title)}
+      dir={textDirection(displayTitle)}
     >
-      {thread.title}
+      {displayTitle}
       {isRegeneratingTitle ? (
-        <ActivityShimmerOverlay className="truncate">{thread.title}</ActivityShimmerOverlay>
+        <ActivityShimmerOverlay className="truncate">{displayTitle}</ActivityShimmerOverlay>
       ) : null}
     </span>
   );
@@ -1453,7 +1461,16 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
   const prBadge =
     prBadgeShape?.kind === "stack" || pr || currentLinkedPr ? (
       <ThreadPullRequestBadgeControl
-        render={<InlineButton />}
+        render={
+          <InlineButton
+            data-single-pr={
+              (variant === "outline" &&
+                (!prBadgeShape ||
+                  (prBadgeShape.kind === "pull-request" && prBadgeShape.others === 0))) ||
+              undefined
+            }
+          />
+        }
         badge={prBadgeShape}
         environmentId={thread.environmentId}
         projectId={thread.projectId}
@@ -1689,12 +1706,13 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
               sidebarRowItemFlexClassName(token, titleStretches),
             )}
           >
-            <span data-machine-dot={props.environmentLocation} aria-hidden />
-            <span className="sr-only">
-              {props.environmentLocation === "local"
-                ? gt`Local computer`
-                : gt`Remote computer`}{" "}
-            </span>
+            <span
+              data-machine-dot={props.environmentLocation}
+              role="img"
+              aria-label={
+                props.environmentLocation === "local" ? gt`Local computer` : gt`Remote computer`
+              }
+            />
             <span className="min-w-0 truncate" dir={textDirection(props.environmentLabel)}>
               {props.environmentLabel}
             </span>
@@ -1788,9 +1806,10 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
   const inFolderVariant = variant !== "card" && variant !== "slim";
   // Folder and outline rows sit under a heading and draw the title themselves: the title's line
   // keeps its other items, and every other line joins one line under it.
-  // An outline row ends the line under its title with its pull request and provider icon.
+  // Keep linked work together after the machine name.
   const endsOutline = (token: SidebarRowToken) =>
-    variant === "outline" && (token.id === "pullRequest" || token.id === "agents");
+    variant === "outline" &&
+    (token.id === "issues" || token.id === "pullRequest" || token.id === "agents");
   const withoutFolderItems = (tokens: ReadonlyArray<SidebarRowToken>) =>
     tokens.filter(
       // Folder rows show the time in their own slot.
@@ -1801,7 +1820,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
         token.id !== "time" &&
         !endsOutline(token),
     );
-  const outlineEnd = (["pullRequest", "agents"] as const).flatMap((id) =>
+  const outlineEnd = (["issues", "pullRequest", "agents"] as const).flatMap((id) =>
     [...props.layout.top, ...props.layout.middle, ...props.layout.bottom].filter(
       (token) => endsOutline(token) && token.id === id,
     ),
@@ -1825,7 +1844,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
       (before.some((item) => item.id === "title") && !line.some((item) => item.id === "spacer"))
     );
   };
-  // The provider icon decides, or the pull request when it is the only end item that draws.
+  // Follow the alignment of the last visible item.
   const endLead = outlineEnd.filter((token) => nodeFor(token) !== null).at(-1);
   const endSitsRight = endLead !== undefined && sitsRight(endLead);
   const underTitleLine =
@@ -1899,7 +1918,6 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
     titleLine,
     reservesWrappedTitle: titleWraps && !titleGrows,
   })}rem`;
-  const shows = (id: SidebarRowItemId) => !props.layout.hidden.some((token) => token.id === id);
 
   if (variant !== "card") {
     const outline = variant === "outline";

@@ -14,6 +14,7 @@ import {
   shouldRecedeThreadListRow,
 } from "@t3tools/client-runtime/state/thread-status";
 import {
+  sidebarThreadTitle,
   shouldCreateNewThreadInCurrentProject,
   resolveScopedNewThreadProjectRef,
   deleteSelectedThreadEntries,
@@ -54,6 +55,22 @@ import { makeThreadFixture, type ThreadFixtureOverrides } from "../test-fixtures
 import { resolveSidebarRouteReveal } from "./sidebar/routeReveal";
 
 const localEnvironmentId = EnvironmentId.make("environment-local");
+
+describe("sidebarThreadTitle", () => {
+  it.each([
+    ["VIRT-455 Online counts", "VIRT-455", "Online counts"],
+    ["[VIRT-455] Online counts", "VIRT-455", "Online counts"],
+    ["VIRT-455: Online counts", "VIRT-455", "Online counts"],
+    ["VIRT-455 – Online counts", "VIRT-455", "Online counts"],
+    ["VIRT-455", "VIRT-455", "VIRT-455"],
+    ["VIRT-4550 Online counts", "VIRT-455", "VIRT-4550 Online counts"],
+    ["VIRT-455 Online counts", undefined, "VIRT-455 Online counts"],
+    ["VIRT-455 Online counts", "VIRT-100", "VIRT-455 Online counts"],
+    ["Review VIRT-455", "VIRT-455", "Review VIRT-455"],
+  ])("renders %s with badge %s as %s", (title, key, expected) => {
+    expect(sidebarThreadTitle(title, key)).toBe(expected);
+  });
+});
 
 describe("deleteSelectedThreadEntries", () => {
   const entries = [{ threadKey: "one" }, { threadKey: "two" }, { threadKey: "three" }] as const;

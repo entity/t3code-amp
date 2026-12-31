@@ -18,7 +18,7 @@ html:root[data-theme-id] {
     monospace;
 
   --chat-content-max-width: 46rem;
-  --thread-details-inline-width: 0px;
+  --thread-details-inline-width: 14.5rem;
 }
 
 html:root[data-theme-id]:not(.dark) {
@@ -514,6 +514,12 @@ svg.lucide {
     background: var(--sidebar-row-selected);
     border-radius: 0.45rem;
   }
+  [data-thread-metadata] [data-single-pr] > span {
+    color: var(--sidebar-muted-foreground);
+  }
+  [data-thread-metadata] [data-single-pr] > span > span::before {
+    content: "#";
+  }
   [data-thread-metadata] {
     padding-inline-start: 1.7rem;
     color: var(--sidebar-muted-foreground);
@@ -655,4 +661,23 @@ svg.lucide {
 .dark [data-user-message-bubble] {
   background: linear-gradient(110deg, #29312c, #252530);
   color: #d1e7d0;
+}
+
+/* Keep gauge labels and values readable in the narrow inline column. */
+[data-thread-details-panel="inline"] [data-usage-row] {
+  grid-template-columns: minmax(0, 1fr) auto;
+  height: auto;
+  padding-block: 0.375rem;
+  column-gap: 0.375rem;
+  row-gap: 0.35rem;
+}
+
+[data-thread-details-panel="inline"] [data-usage-meter] {
+  grid-column: 1 / -1;
+  grid-row: 2;
+}
+
+[data-thread-details-panel="inline"] [data-usage-row] > :last-child {
+  grid-column: 2;
+  grid-row: 1;
 }
