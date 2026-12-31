@@ -338,7 +338,7 @@ function ExampleComposer({ example, dark }: { example: Example; dark: boolean })
                     ? composerSuggestionOptionId("preview-list", visibleItem.id)
                     : undefined
                 }
-                className="w-full rounded-xl bg-transparent px-4 py-4 text-sm outline-none focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-ring/60"
+                className="w-full rounded-xl bg-transparent px-4 py-4 text-sm placeholder:text-placeholder outline-none focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-ring/60"
                 placeholder="Try /, @ or $"
                 onChange={(event) => {
                   setDraft(event.target.value);
