@@ -1282,6 +1282,32 @@ it("leaves a deleted thread's link when the environment has no other threads", a
   expect(await leftDeletedThread.promise).toBe("/");
 });
 
+it("keeps the scrollbar below the title bar when the canvas overflows slightly", async () => {
+  using stack = new DisposableStack();
+  const style = document.createElement("style");
+  style.textContent =
+    appCss +
+    ampCss +
+    "[data-chat-column] { position: relative; } [data-chat-column]::after { content: ''; position: absolute; top: 100%; height: 2px; width: 1px; }";
+  document.head.append(style);
+  stack.defer(() => style.remove());
+  const thread = threadWithHistory("scroll-test", 22);
+  using _environment = installFakeEnvironment([thread]);
+  await page.viewport(1400, 900);
+  await using _app = await openApp(`/${ENVIRONMENT_ID}/${thread.id}`);
+  const column = document.querySelector<HTMLElement>("[data-chat-column]")!;
+  const timeline = column.querySelector<HTMLElement>(".messages-timeline-scroll")!;
+  const header = column.querySelector<HTMLElement>("[data-chat-header]")!;
+  await vi.waitFor(() => expect(timeline.scrollHeight).toBeGreaterThan(timeline.clientHeight));
+  expect(column.scrollHeight).toBeGreaterThan(column.clientHeight);
+  expect(column.offsetWidth).toBe(column.clientWidth);
+  expect(getComputedStyle(column).overflowY).toBe("hidden");
+  expect(timeline.getBoundingClientRect().top).toBe(header.getBoundingClientRect().bottom);
+  timeline.scrollTop = 0;
+  timeline.scrollTop = 100;
+  expect(timeline.scrollTop).toBe(100);
+});
+
 it("replaces only the left sidebar in screenshot mode", async () => {
   using stack = new DisposableStack();
   const style = document.createElement("style");

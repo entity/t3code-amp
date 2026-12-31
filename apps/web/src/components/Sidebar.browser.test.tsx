@@ -1,4 +1,5 @@
 import appCss from "../index.css?inline";
+import ampCss from "../ampcode.css?inline";
 import {
   createMemoryHistory,
   createRootRoute,
@@ -90,7 +91,7 @@ vi.mock("../commandPaletteBus", () => ({
   isCommandPaletteOpen: () => false,
 }));
 vi.mock("./sidebar/SidebarChrome", () => ({
-  SidebarChromeHeader: () => null,
+  SidebarChromeHeader: () => <div className="h-[var(--workspace-topbar-height)] shrink-0" />,
   SidebarChromeFooter: () => null,
 }));
 
@@ -1631,6 +1632,7 @@ describe("sidebar thread card layout", () => {
 describe("sidebar thread group collapse", () => {
   // regression: #51884 toggling a group in Snoozed collapsed the same group in Active above it
   it("expands a group in Snoozed without collapsing it in Active", async () => {
+    await using _viewport = await useDesktopViewport();
     using stack = new DisposableStack();
     for (const key of ["t3code:sidebar:collapsed-groups", "t3code:sidebar:snoozed-expanded"]) {
       const previous = window.localStorage.getItem(key);
@@ -1643,6 +1645,10 @@ describe("sidebar thread group collapse", () => {
     window.localStorage.removeItem("t3code:sidebar:collapsed-groups");
     window.localStorage.setItem("t3code:sidebar:snoozed-expanded", "true");
 
+    const style = document.createElement("style");
+    style.textContent = appCss + ampCss;
+    document.head.append(style);
+    stack.defer(() => style.remove());
     const proj = project("t3code");
     const group = { id: "shared-group", name: "Shared Group" };
     const thread = (id: string, snoozed: boolean) =>
@@ -1665,7 +1671,10 @@ describe("sidebar thread group collapse", () => {
       thread("snoozed-2", true),
     ]);
     vi.mocked(useServerConfigEnvironmentIds).mockReturnValue(new Set([proj.environmentId]));
-    vi.mocked(useThreadRouteTarget).mockReturnValue(null);
+    vi.mocked(useThreadRouteTarget).mockReturnValue({
+      kind: "server",
+      threadRef: scopeThreadRef(proj.environmentId, ThreadId.make("active-1")),
+    });
     vi.mocked(useHandleNewThread).mockReturnValue({
       activeDraftThread: null,
       activeThread: null,
@@ -1692,6 +1701,26 @@ describe("sidebar thread group collapse", () => {
     await userEvent.click(heading("snoozed"));
     await expect.element(heading("snoozed")).toHaveAttribute("aria-expanded", "true");
     expect(heading("active").getAttribute("aria-expanded")).toBe("true");
+    const active = heading("active");
+    const action = active.parentElement!.querySelector<HTMLElement>("[data-sidebar-action-for]")!;
+    await userEvent.hover(active);
+    const arrow = active.querySelector("svg")!;
+    expect(arrow.getBoundingClientRect().right).toBeLessThanOrEqual(
+      action.getBoundingClientRect().left,
+    );
+    const members = () =>
+      active.parentElement!.parentElement!.querySelectorAll(
+        '[data-sidebar-parent="group:active:shared-group"]',
+      );
+    expect(members()).toHaveLength(2);
+    for (let cycle = 0; cycle < 3; cycle++) {
+      await act(() => active.click());
+      expect(active.getAttribute("aria-expanded")).toBe("false");
+      expect(members()).toHaveLength(0);
+      expect(heading("snoozed").getAttribute("aria-expanded")).toBe("true");
+      await act(() => active.click());
+      expect(members()).toHaveLength(2);
+    }
   });
 });
 
