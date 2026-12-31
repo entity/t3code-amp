@@ -641,6 +641,7 @@ export function UsageRow({
   const gt = useGT();
   // A description is only read on focus, so NVDA browse mode would skip these details.
   const rowProps = {
+    "data-usage-row": "",
     "aria-label": [gt`${{ label }}: ${{ value: ariaValue }}`, ...description].join(". "),
     className: cn(
       "col-span-3 grid h-6 grid-cols-subgrid items-center rounded-lg px-2.5 outline-none hover:bg-black/[0.035] focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring data-popup-open:bg-black/[0.035] dark:hover:bg-white/[0.08] dark:data-popup-open:bg-white/[0.08]",
@@ -665,7 +666,10 @@ export function UsageRow({
           {label}
         </span>
         {fill !== null ? (
-          <span className="relative h-[3px] rounded-full bg-muted-foreground/30 dark:bg-muted-foreground/20 forced-colors:outline">
+          <span
+            data-usage-meter=""
+            className="relative h-[3px] rounded-full bg-muted-foreground/30 dark:bg-muted-foreground/20 forced-colors:outline"
+          >
             {fill > 0 ? (
               <span
                 className={cn(

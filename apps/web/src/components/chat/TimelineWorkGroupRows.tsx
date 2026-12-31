@@ -418,8 +418,9 @@ export function WorkingTimelineRow({ row }: { row: Extract<TimelineRow, { kind: 
   );
   const agents = row.agents;
   return (
-    <div className="border-b border-border/60 pb-2 pt-1 select-none">
+    <div className="pb-2 pt-1 select-none">
       <div
+        data-work-divider=""
         className={cn(
           "flex min-w-0 gap-2 text-sm leading-relaxed text-muted-foreground tabular-nums",
           agents ? "min-h-6 items-center" : "h-6 items-baseline px-1",

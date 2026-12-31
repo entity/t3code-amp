@@ -79,6 +79,16 @@ export function shouldNavigateAfterThreadPark(input: {
 
 export const THREAD_JUMP_HINT_SHOW_DELAY_MS = 200;
 
+/** Only elide the exact key repeated by a visible single-issue badge. */
+export function sidebarThreadTitle(title: string, badgeKey: string | undefined): string {
+  if (!badgeKey) return title;
+  const prefix = title.startsWith(`[${badgeKey}]`) ? `[${badgeKey}]` : badgeKey;
+  if (!title.startsWith(prefix)) return title;
+  const rest = title.slice(prefix.length);
+  if (!/^(?:\s+|:\s*)/.test(rest)) return title;
+  return rest.replace(/^\s*(?:[:–—-]\s+|:\s*)?/, "").trimStart() || title;
+}
+
 export function resolveSidebarRowAccessibility(input: {
   readonly title: string;
   readonly statusLabel: string | null;

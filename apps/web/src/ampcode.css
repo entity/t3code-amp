@@ -1,0 +1,683 @@
+/*
+ * AmpCode-inspired custom frontend layer for T3 Code.
+ * Palette derived directly from ampcode.com design tokens and the Amp desktop shell:
+ *   Dark shell/topbar:   #080c0c  |  Dark conversation canvas:  #0c1516
+ *   Light shell/topbar:  #e7ece4  |  Light conversation canvas: #fafbf7
+ */
+
+html:root[data-theme-id] {
+  --radius: 0.5rem;
+  --control-radius: 0.5rem;
+  --workspace-topbar-height: 42px;
+
+  --amp-font-sans:
+    -apple-system, BlinkMacSystemFont, "Inter Variable", "Segoe UI", Roboto, "Helvetica Neue",
+    system-ui, sans-serif;
+  --amp-font-mono:
+    "Berkeley Mono", ui-monospace, "SF Mono", "SFMono-Regular", Menlo, Consolas, "Liberation Mono",
+    monospace;
+
+  --chat-content-max-width: 46rem;
+  --thread-details-inline-width: 14.5rem;
+}
+
+html:root[data-theme-id]:not(.dark) {
+  color-scheme: light;
+  /* Light mode — AmpCode warm sage-paper palette */
+  --background: #fafbf7;
+  --app-chrome-background: #e7ece4;
+  --toolbar-background: #e7ece4;
+  --toolbar-foreground: #141914;
+  --toolbar-border: #d4dad0;
+  --toolbar-control: #dde3da;
+  --toolbar-control-foreground: #2c332c;
+  --toolbar-control-hover: #d1d8cd;
+  --surface-raised: #f4f6f1;
+  --foreground: #0b0d0b;
+  --card: #f4f6f1;
+  --card-foreground: #0b0d0b;
+  --popover: #fcfdf9;
+  --popover-foreground: #0b0d0b;
+  --primary: #4f8457;
+  --primary-foreground: #fafbf7;
+  --secondary: #e3e8e0;
+  --secondary-foreground: #262c26;
+  --muted: #edf0ea;
+  --muted-foreground: #595f59;
+  --placeholder: #7a817a;
+  --secondary-label: #626962;
+  --icon-muted: #5f665f;
+  --message-surface: #eaeee8;
+  --message-foreground: #141914;
+  --message-action: #1a211b;
+  --message-action-foreground: #fafbf7;
+  --message-action-hover: #2c352d;
+  --accent: #e5ebe2;
+  --accent-foreground: #0b0d0b;
+  --error: #c44f4a;
+  --error-foreground: #9e3531;
+  --tool-error-icon: #c44f4a;
+  --error-surface: color-mix(in srgb, #c44f4a 10%, transparent);
+  --destructive: #c44f4a;
+  --destructive-foreground: #fafafa;
+  --border: rgba(135, 139, 134, 0.28);
+  --input: rgba(11, 13, 11, 0.16);
+  --ring: #4f8457;
+  --info: #286bbd;
+  --info-foreground: #1f5599;
+  --success: #2f8052;
+  --success-foreground: #246440;
+  --warning: #a07013;
+  --warning-foreground: #86600f;
+  --warning-surface: color-mix(in srgb, #a07013 10%, transparent);
+  --update: #286bbd;
+  --update-foreground: #286bbd;
+  --sidebar: #e7ece4;
+  --sidebar-foreground: #191f19;
+  --sidebar-muted-foreground: #5b625b;
+  --sidebar-control-surface: #dde3da;
+  --sidebar-row-hover: #dde3da;
+  --sidebar-row-active: #d4dcd0;
+  --sidebar-row-selected: #cdd5c8;
+  --sidebar-border: #d4dad0;
+  --sidebar-stage-fade: #e7ece4;
+  --code-background: #eff2ec;
+  --code-foreground: #171c17;
+  --terminal-background: #f4f6f1;
+  --terminal-foreground: #171b17;
+  --terminal-cursor: #4f8457;
+  --terminal-selection-background: rgba(79, 132, 87, 0.22);
+  --app-scrollbar-thumb: rgba(11, 13, 11, 0.16);
+  --app-scrollbar-thumb-hover: rgba(11, 13, 11, 0.28);
+  --amp-composer-bg: #fcfcfc;
+  --amp-composer-border: rgba(11, 13, 11, 0.14);
+  --amp-bubble-border: rgba(11, 13, 11, 0.08);
+}
+
+html:root[data-theme-id].dark {
+  color-scheme: dark;
+  /* Dark mode — AmpCode signature calm pine/obsidian palette */
+  --background: #0c1516;
+  --app-chrome-background: #080c0c;
+  --toolbar-background: #080c0c;
+  --toolbar-foreground: #d8e0da;
+  --toolbar-border: #172121;
+  --toolbar-control: #111a1a;
+  --toolbar-control-foreground: #b5c0ba;
+  --toolbar-control-hover: #182323;
+  --surface-raised: #111c1d;
+  --foreground: #ccccc9;
+  --card: #101a1b;
+  --card-foreground: #ccccc9;
+  --popover: #111c1d;
+  --popover-foreground: #ccccc9;
+  --primary: #97cc9a;
+  --primary-foreground: #09120b;
+  --secondary: #182323;
+  --secondary-foreground: #d5dfd8;
+  --muted: #131e1f;
+  --muted-foreground: #94a098;
+  --placeholder: #626e68;
+  --secondary-label: #7d8983;
+  --icon-muted: #7c8882;
+  /* Calm muted slate-pine user bubble from AmpCode */
+  --message-surface: #242e2d;
+  --message-foreground: #edf3ee;
+  /* Calm circular light send button matching AmpCode */
+  --message-action: #d6dfd7;
+  --message-action-foreground: #09100d;
+  --message-action-hover: #ecf3ed;
+  --accent: rgba(246, 255, 245, 0.055);
+  --accent-foreground: #edf3ee;
+  --error: #d67670;
+  --error-foreground: #e28d88;
+  --tool-error-icon: #e28d88;
+  --error-surface: color-mix(in srgb, #d67670 15%, transparent);
+  --destructive: #d67670;
+  --destructive-foreground: #fafafa;
+  --border: rgba(135, 139, 134, 0.18);
+  --input: rgba(246, 255, 245, 0.12);
+  --ring: #7fb883;
+  --info: #6ca0e0;
+  --info-foreground: #7eb0eb;
+  --success: #54b879;
+  --success-foreground: #6ec98e;
+  --warning: #d6a038;
+  --warning-foreground: #dfb154;
+  --warning-surface: color-mix(in srgb, #d6a038 14%, transparent);
+  --update: #6ca0e0;
+  --update-foreground: #7eb0eb;
+  --sidebar: #080c0c;
+  --sidebar-foreground: #ccccc9;
+  --sidebar-muted-foreground: #98a39a;
+  --sidebar-control-surface: #111919;
+  --sidebar-row-hover: #111919;
+  --sidebar-row-active: #182121;
+  --sidebar-row-selected: #191e1d;
+  --sidebar-border: #151f1f;
+  --sidebar-stage-fade: #080c0c;
+  --code-background: #081011;
+  --code-foreground: #d8e2dc;
+  --terminal-background: #080d0d;
+  --terminal-foreground: #dce5de;
+  --terminal-cursor: #97cc9a;
+  --terminal-selection-background: rgba(151, 204, 154, 0.22);
+  --app-scrollbar-thumb: rgba(156, 164, 156, 0.22);
+  --app-scrollbar-thumb-hover: rgba(156, 164, 156, 0.36);
+  --amp-composer-bg: #080d0c;
+  --amp-composer-border: rgba(246, 255, 245, 0.11);
+  --amp-bubble-border: rgba(246, 255, 245, 0.075);
+}
+
+/* Match sidebar scope override in index.css so sidebar uses AmpCode's matte shell */
+html:root[data-theme-id]:not(.dark) [data-app-sidebar] {
+  --background: #e7ece4;
+  --foreground: #191f19;
+  --card: #f2f5ef;
+  --card-foreground: #191f19;
+  --accent: #dde3da;
+  --accent-foreground: #0b0d0b;
+  --muted: #dde3da;
+  --muted-foreground: #5b625b;
+  --border: #d4dad0;
+  --input: rgba(11, 13, 11, 0.14);
+  --sidebar: #e7ece4;
+  --sidebar-foreground: #191f19;
+  --sidebar-muted-foreground: #5b625b;
+  --sidebar-control-surface: #dde3da;
+  --sidebar-row-hover: #dde3da;
+  --sidebar-row-active: #d4dcd0;
+  --sidebar-row-selected: #cdd5c8;
+  --sidebar-border: #d4dad0;
+  --sidebar-stage-fade: #e7ece4;
+  --secondary-label: #616861;
+}
+
+html:root[data-theme-id].dark [data-app-sidebar] {
+  --background: #080c0c;
+  --foreground: #d8dfd9;
+  --card: #0b1111;
+  --card-foreground: #e5ece6;
+  --accent: #161f1f;
+  --accent-foreground: #edf3ee;
+  --muted: #101717;
+  --muted-foreground: #98a39a;
+  --border: #151f1f;
+  --input: rgba(246, 255, 245, 0.12);
+  --sidebar: #080c0c;
+  --sidebar-foreground: #ccccc9;
+  --sidebar-muted-foreground: #98a39a;
+  --sidebar-control-surface: #111919;
+  --sidebar-row-hover: #121a1a;
+  --sidebar-row-active: #182121;
+  --sidebar-row-selected: #191e1d;
+  --sidebar-border: #151f1f;
+  --sidebar-stage-fade: #080c0c;
+  --secondary-label: #98a39a;
+}
+
+/* Global AmpCode typography & quiet icon weight */
+body {
+  font-family: var(--amp-font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+svg.lucide {
+  stroke-width: 1.65;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Topbar sits cleanly on AmpCode chrome with hairline separator */
+[data-chat-header] {
+  background-color: var(--toolbar-background);
+  border-bottom: 1px solid var(--toolbar-border);
+  box-shadow: none;
+}
+
+/* User message bubble: calm muted slate-pine floating pill */
+[data-user-message-bubble] {
+  border-radius: 14px;
+  border: 1px solid var(--amp-bubble-border);
+  box-shadow: none;
+}
+
+/* Assistant markdown: AmpCode prose rhythm, inline code, code blocks, and bordered tables */
+[data-timeline-row-kind] :is(.chat-markdown, [data-user-message-bubble]) {
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+[data-timeline-row-kind] .chat-markdown h1 {
+  font-size: 1.25em;
+}
+
+[data-timeline-row-kind] .chat-markdown h2 {
+  font-size: 1.125em;
+}
+
+[data-timeline-row-kind] .chat-markdown h3 {
+  font-size: 1em;
+}
+
+.chat-markdown {
+  letter-spacing: -0.004em;
+}
+
+[data-timeline-row-kind] .chat-markdown p {
+  margin-block: 0.55em;
+}
+
+[data-timeline-row-kind] .chat-markdown > :first-child {
+  margin-top: 0;
+}
+
+[data-timeline-row-kind] .chat-markdown > :last-child {
+  margin-bottom: 0;
+}
+
+.chat-markdown :not(pre) > code {
+  font-family: var(--amp-font-mono);
+  font-size: 0.86em;
+  border-radius: 5px;
+  padding: 0.14em 0.4em;
+}
+
+.dark .chat-markdown :not(pre) > code {
+  background-color: rgba(246, 255, 245, 0.065);
+  border: 1px solid rgba(246, 255, 245, 0.06);
+}
+
+:root:not(.dark) .chat-markdown :not(pre) > code {
+  background-color: rgba(11, 13, 11, 0.055);
+  border: 1px solid rgba(11, 13, 11, 0.07);
+}
+
+.chat-markdown-codeblock {
+  border-radius: 10px;
+  box-shadow: none;
+}
+
+.dark .chat-markdown-codeblock {
+  background-color: #081011;
+  border: 1px solid rgba(246, 255, 245, 0.08);
+}
+
+:root:not(.dark) .chat-markdown-codeblock {
+  border: 1px solid rgba(11, 13, 11, 0.1);
+}
+
+/* AmpCode-style rounded bordered markdown tables */
+.chat-markdown .chat-markdown-table-container table {
+  border-collapse: separate;
+  border-spacing: 0;
+  border-radius: 10px;
+  overflow: hidden;
+  width: 100%;
+  font-size: 0.92em;
+}
+
+.dark .chat-markdown .chat-markdown-table-container table {
+  border: 1px solid rgba(135, 139, 134, 0.22);
+  background-color: rgba(8, 13, 13, 0.35);
+}
+
+:root:not(.dark) .chat-markdown .chat-markdown-table-container table {
+  border: 1px solid rgba(11, 13, 11, 0.14);
+  background-color: #fcfdf9;
+}
+
+.dark .chat-markdown .chat-markdown-table-container thead {
+  background-color: rgba(246, 255, 245, 0.035);
+}
+
+:root:not(.dark) .chat-markdown .chat-markdown-table-container thead {
+  background-color: rgba(11, 13, 11, 0.035);
+}
+
+.chat-markdown .chat-markdown-table-container th,
+.chat-markdown .chat-markdown-table-container td {
+  padding: 0.55rem 0.85rem;
+  text-align: left;
+}
+
+.dark .chat-markdown .chat-markdown-table-container th,
+.dark .chat-markdown .chat-markdown-table-container td {
+  border-bottom: 1px solid rgba(135, 139, 134, 0.15);
+}
+
+:root:not(.dark) .chat-markdown .chat-markdown-table-container th,
+:root:not(.dark) .chat-markdown .chat-markdown-table-container td {
+  border-bottom: 1px solid rgba(11, 13, 11, 0.1);
+}
+
+.chat-markdown .chat-markdown-table-container tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.dark .chat-markdown .chat-markdown-table-container tbody tr:hover {
+  background-color: rgba(246, 255, 245, 0.028);
+}
+
+:root:not(.dark) .chat-markdown .chat-markdown-table-container tbody tr:hover {
+  background-color: rgba(11, 13, 11, 0.025);
+}
+
+.chat-markdown blockquote {
+  border-left-width: 2px;
+  border-left-color: color-mix(in srgb, var(--primary) 50%, transparent);
+}
+
+/* Quieter tool/work rows so the conversation stays calm and scannable */
+[data-timeline-row-kind="work"],
+[data-timeline-row-kind="work-toggle"],
+[data-timeline-row-kind="thinking"] {
+  opacity: 0.84;
+  transition: opacity 150ms ease;
+}
+
+[data-timeline-row-kind="work"]:hover,
+[data-timeline-row-kind="work-toggle"]:hover,
+[data-timeline-row-kind="thinking"]:hover {
+  opacity: 1;
+}
+
+/* Recessed matte AmpCode composer card */
+[data-slot="composer-shell"] {
+  --chat-composer-glass-surface: var(--amp-composer-bg);
+  --chat-composer-outline: var(--amp-composer-border);
+  --chat-composer-highlight: transparent;
+}
+
+[data-slot="composer-host"] {
+  background-color: var(--amp-composer-bg);
+  border-radius: 1.15rem;
+  box-shadow: none;
+}
+
+[data-slot="composer-host"]::after {
+  border-color: var(--amp-composer-border);
+  box-shadow: none;
+}
+
+.composer-tiptap {
+  line-height: 1.56;
+}
+
+/* Matte dialogs, menus, popovers, tooltips */
+.dark [data-slot="dialog-popup"],
+.dark [data-slot="popover-popup"],
+.dark [data-slot="menu-popup"] {
+  background-color: #101a1b;
+  border-color: rgba(246, 255, 245, 0.09);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+}
+
+:root:not(.dark) [data-slot="dialog-popup"],
+:root:not(.dark) [data-slot="popover-popup"],
+:root:not(.dark) [data-slot="menu-popup"] {
+  border-color: rgba(11, 13, 11, 0.1);
+  box-shadow: 0 12px 30px rgba(11, 13, 11, 0.1);
+}
+
+/* Quiet overlay scrollbars */
+[data-slot="scroll-area-thumb"] {
+  opacity: 0.55;
+  transition: opacity 150ms ease;
+}
+
+[data-slot="scroll-area-scrollbar"]:hover [data-slot="scroll-area-thumb"] {
+  opacity: 0.9;
+}
+
+[data-machine-dot] {
+  flex: none;
+  width: 0.4375rem;
+  height: 0.4375rem;
+  border-radius: 50%;
+  background: var(--primary);
+}
+[data-machine-dot="remote"] {
+  background: var(--info);
+}
+@media (hover: hover) and (pointer: fine) {
+  [data-thread-item]:not(:hover, :focus-within) [data-thread-metadata] [data-thread-provider] {
+    opacity: 0;
+  }
+}
+
+/* Keep the rail inside the resizable, collapsible sidebar. */
+[data-thread-rail] {
+  display: none;
+}
+
+@media (min-width: 768px) {
+  html:root[data-theme-id] {
+    --workspace-topbar-height: 50px;
+  }
+  [data-thread-browser]:has(> [data-thread-rail]) {
+    --rail-width: 3.125rem;
+    padding-inline-start: var(--rail-width);
+  }
+  [data-thread-rail] {
+    position: absolute;
+    inset: var(--workspace-topbar-height) auto auto 0;
+    width: var(--rail-width);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.375rem;
+    color: var(--sidebar-muted-foreground);
+  }
+  [data-thread-rail] button {
+    width: 2.375rem;
+    height: 2.375rem;
+    border-radius: 0.5rem;
+  }
+  [data-thread-rail] button[aria-pressed="true"] {
+    background: var(--sidebar-row-selected);
+    color: var(--sidebar-foreground);
+  }
+  [data-thread-rail] button svg {
+    width: 1.0625rem;
+    height: 1.0625rem;
+  }
+  [data-thread-browser] > :first-child {
+    margin-inline-start: calc(-1 * var(--rail-width));
+  }
+  [data-thread-browser] > :first-child > :last-child {
+    visibility: hidden;
+  }
+  [data-thread-rail] + div {
+    margin-top: calc(-1 * var(--workspace-topbar-height));
+    margin-inline-start: calc(6.75rem - var(--rail-width));
+    width: auto;
+    position: relative;
+    z-index: 2;
+    -webkit-app-region: no-drag;
+  }
+  [data-thread-rail] + div > [data-sidebar="group"] {
+    padding-block: 9px;
+  }
+  [data-thread-rail] + div [data-variant="primary"],
+  [data-thread-rail] + div [data-sidebar="menu-button"]:last-child {
+    border-radius: 50%;
+  }
+  [data-thread-item]:has([data-testid="sidebar-row-outline"]) {
+    padding-inline-start: 0;
+  }
+  [data-thread-item] > span[aria-hidden="true"]:first-child {
+    display: none;
+  }
+  [data-sidebar-row][aria-current="page"] {
+    background: var(--sidebar-row-selected);
+    border-radius: 0.45rem;
+  }
+  [data-thread-metadata] [data-single-pr] > span {
+    color: var(--sidebar-muted-foreground);
+  }
+  [data-thread-metadata] [data-single-pr] > span > span::before {
+    content: "#";
+  }
+  [data-thread-metadata] {
+    padding-inline-start: 1.7rem;
+    color: var(--sidebar-muted-foreground);
+  }
+  [data-thread-item] + li:has(> [data-thread-group]) {
+    margin-block-start: 0.625rem;
+  }
+  [data-thread-group],
+  [data-project-folder] {
+    color: var(--sidebar-muted-foreground);
+    font-size: 0.9375rem;
+    font-weight: 500;
+  }
+  :is([data-thread-group], [data-project-folder]) > span[dir] {
+    flex: 0 1 auto;
+  }
+  :is([data-thread-group], [data-project-folder])::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: var(--sidebar-border);
+  }
+  [data-thread-group] > svg:first-child {
+    order: 1;
+    opacity: 0.6;
+  }
+  /* Share the bottom edge with the tab even at fractional desktop zoom. */
+  [data-chat-header] {
+    border-bottom: 0;
+  }
+  [data-chat-header]::before {
+    content: "";
+    position: absolute;
+    pointer-events: none;
+    inset: auto 0 0;
+    border-bottom: 1px solid var(--toolbar-border);
+  }
+  [data-chat-header] nav {
+    overflow-clip-margin: 12px;
+  }
+  [data-chat-header] nav ol {
+    gap: 0.875rem;
+    height: var(--workspace-topbar-height);
+  }
+  [data-chat-header] nav li[aria-current="page"] {
+    order: -2;
+    flex: 0 1 auto;
+    max-width: 27rem;
+    height: calc(var(--workspace-topbar-height) - 5px);
+    align-self: flex-end;
+    background: var(--background);
+    border: 1px solid var(--toolbar-border);
+    position: relative;
+    border-bottom: 0;
+    border-radius: 0.55rem 0.55rem 0 0;
+    padding-inline: 1rem;
+    gap: 0.6875rem;
+  }
+  /* Anchor each curve to the inside of the tab border. The clipped shadow
+     paints only the canvas on the outside of the arc. */
+  [data-chat-header] nav li[aria-current="page"]::before,
+  [data-chat-header] nav li[aria-current="page"]::after {
+    content: "";
+    position: absolute;
+    pointer-events: none;
+    bottom: 0;
+    width: 12px;
+    height: 12px;
+    background: var(--toolbar-background);
+    border-bottom: 1px solid var(--toolbar-border);
+    clip-path: inset(-1px);
+  }
+  [data-chat-header] nav li[aria-current="page"]::before {
+    right: 100%;
+    border-right: 1px solid var(--toolbar-border);
+    border-bottom-right-radius: 10px;
+    box-shadow: 3px 3px 0 2px var(--background);
+  }
+  [data-chat-header] nav li[aria-current="page"]::after {
+    left: 100%;
+    border-left: 1px solid var(--toolbar-border);
+    border-bottom-left-radius: 10px;
+    box-shadow: -3px 3px 0 2px var(--background);
+  }
+  [data-thread-title-chevron] {
+    margin-inline-start: 0.75rem;
+    width: 1rem;
+    height: 1rem;
+  }
+  [data-chat-header] nav li[aria-hidden] {
+    display: none;
+  }
+  [data-chat-header] nav li:not([aria-current]):first-child {
+    margin-inline-start: auto;
+  }
+  [data-new-thread-tab] {
+    order: -1;
+  }
+  [data-thread-origin] {
+    display: none;
+  }
+  [data-chat-header]:has([data-thread-origin]) [data-thread-title-chevron] {
+    color: var(--info);
+  }
+  [data-chat-header] nav li[aria-current]:is(:hover, :focus-within) [data-thread-origin] {
+    display: inline-flex;
+  }
+  [data-thread-tab-icon] {
+    width: 0.86rem;
+    height: 0.86rem;
+    flex: none;
+    border: 1px solid #da9655;
+    border-radius: 50%;
+    background: repeating-linear-gradient(45deg, transparent 0 4px, #da9655 4px 5px);
+  }
+}
+
+[data-work-divider]::before,
+[data-work-divider]::after {
+  content: "";
+  flex: 1 1 0;
+  height: 1px;
+  background: var(--border);
+  margin-inline: 0.6rem;
+}
+[data-work-divider] {
+  align-items: center;
+  color: var(--muted-foreground);
+  font-size: 0.8125rem;
+}
+[data-work-divider] > button {
+  color: inherit;
+  font-size: inherit;
+}
+[data-user-message-bubble] {
+  background: var(--message-surface);
+  color: var(--message-foreground);
+}
+.dark [data-user-message-bubble] {
+  background: linear-gradient(110deg, #29312c, #252530);
+  color: #d1e7d0;
+}
+
+/* Keep gauge labels and values readable in the narrow inline column. */
+[data-thread-details-panel="inline"] [data-usage-row] {
+  grid-template-columns: minmax(0, 1fr) auto;
+  height: auto;
+  padding-block: 0.375rem;
+  column-gap: 0.375rem;
+  row-gap: 0.35rem;
+}
+
+[data-thread-details-panel="inline"] [data-usage-meter] {
+  grid-column: 1 / -1;
+  grid-row: 2;
+}
+
+[data-thread-details-panel="inline"] [data-usage-row] > :last-child {
+  grid-column: 2;
+  grid-row: 1;
+}

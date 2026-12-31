@@ -25,6 +25,19 @@ const measurements = (width: number, height = 900): ChatCanvasMeasurements => ({
 });
 
 describe("chat canvas model", () => {
+  it("keeps details in a popover without reserving a lane when the inline slot is disabled", () => {
+    const model = resolveChatCanvasModel({
+      measurements: { ...measurements(1400), detailsCardWidth: 0 },
+      detailsCardMeasurement: null,
+      threadRef,
+      preview: null,
+      detailsCardInlineOpen: true,
+    });
+    expect(model.detailsCardMode).toBe("popover");
+    expect(model.detailsCardPlacement).toBeNull();
+    expect(model.preferredDetailsCard).toBeNull();
+  });
+
   it("shows the details card inline only where the canvas fits it beside the chat", () => {
     const resolve = (width: number, narrowestWidth = width) =>
       resolveChatCanvasModel({

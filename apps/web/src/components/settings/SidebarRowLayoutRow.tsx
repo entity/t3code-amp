@@ -809,6 +809,7 @@ function PreviewSidebar(props: { layout: SidebarRowLayout }) {
                     ? gt({ context: "sample computer name" })`Studio Mac`
                     : localLabel
                 }
+                environmentLocation={showsEnvironments && sample.remote ? "remote" : "local"}
                 environmentMachine={
                   showsEnvironments && sample.remote
                     ? "laptop"

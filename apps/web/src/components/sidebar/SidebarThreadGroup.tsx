@@ -384,6 +384,7 @@ export function SidebarThreadGroup(props: {
     >
       <button
         type="button"
+        data-thread-group=""
         data-sidebar-row={id}
         data-sidebar-parent={
           section === "active" || section === "pinned" ? undefined : `shelf:${section}`

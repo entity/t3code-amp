@@ -81,7 +81,17 @@ import {
 } from "@t3tools/client-runtime/environment";
 import { resolveListedAncestorThreadRef } from "@t3tools/client-runtime/state/threads";
 
-import { ChevronDownIcon, ListFilterIcon, PlusIcon, XIcon } from "lucide-react";
+import {
+  ChevronDownIcon,
+  ListFilterIcon,
+  PlusIcon,
+  XIcon,
+  MessageSquareIcon,
+  SearchIcon,
+  FoldersIcon,
+  SquarePenIcon,
+  EllipsisIcon,
+} from "lucide-react";
 import {
   memo,
   useEffect,
@@ -105,6 +115,7 @@ import {
   type AtomCommandResult,
 } from "@t3tools/client-runtime/state/runtime";
 import { isElectron } from "../env";
+import { isLocalEnvironmentDisabled } from "../localEnvironment";
 import { groupIconColor } from "../projectIconColors";
 import {
   resolveShortcutCommand,
@@ -1112,6 +1123,8 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
   // Row callbacks capture only the handler; the rest of the context changes with the route.
   const { handleNewThread } = newThreadContext;
   const primaryEnvironmentId = usePrimaryEnvironmentId();
+  const localEnvironmentId =
+    isElectron && !isLocalEnvironmentDisabled() ? primaryEnvironmentId : null;
   const clearSelection = useThreadSelectionStore((s) => s.clearSelection);
   const toggleThreadSelection = useThreadSelectionStore((s) => s.toggleThread);
   const rangeSelectTo = useThreadSelectionStore((s) => s.rangeSelectTo);
@@ -3784,6 +3797,61 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
   return (
     <SidebarFolderDrop>
       <SidebarChromeHeader isElectron={isElectron} />
+      {!isMobile && (
+        <div data-thread-rail="" role="group" aria-label={gt`Thread navigation`}>
+          <Button
+            variant="ghost"
+            size="icon-xl"
+            aria-label={gt`Threads`}
+            title={gt`Threads`}
+            aria-pressed={!isSearchingThreads}
+            onClick={() => {
+              clearThreadSearch();
+              scrollSidebarToTop(sidebarContentRef.current);
+            }}
+          >
+            <MessageSquareIcon />
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon-xl"
+            aria-label={gt`Search threads`}
+            title={gt`Search threads`}
+            aria-pressed={isSearchingThreads}
+            onClick={() => threadSearchInputRef.current?.focus()}
+          >
+            <SearchIcon />
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon-xl"
+            aria-label={gt`Add project`}
+            title={gt`Add project`}
+            onClick={openAddProjectCommandPalette}
+          >
+            <FoldersIcon />
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon-xl"
+            aria-label={gt`New thread in project`}
+            title={gt`New thread in project`}
+            onClick={() => openCommandPalette({ open: "new-thread-in" })}
+          >
+            <SquarePenIcon />
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon-xl"
+            aria-label={gt`Project filters`}
+            title={gt`Project filters`}
+            disabled={projects.length === 0 && excludedIds.length === 0}
+            onClick={() => projectScopeTriggerRef.current?.click()}
+          >
+            <EllipsisIcon />
+          </Button>
+        </div>
+      )}
       <SidebarContent
         ref={sidebarContentRef}
         className={cn(
@@ -4036,7 +4104,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                   // controls.
                   role="presentation"
                   className={cn(
-                    "relative flex flex-col gap-px",
+                    "relative flex flex-col gap-px md:gap-1.5",
                     sidebarListItems.length > 0 && "flex-1",
                     actionSweep !== null && "**:pointer-events-none",
                     // Projected rows (two boundary labels, two hints) extend the scroll range; a range that
@@ -4146,6 +4214,9 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                           isRouteThread={routeThreadKey === threadKey}
                           readOpensPullRequestsInRightPanel={readOpensPullRequestsInRightPanel}
                           jumpLabel={showJumpHints ? (jumpLabelByKey.get(threadKey) ?? null) : null}
+                          environmentLocation={
+                            thread.environmentId === localEnvironmentId ? "local" : "remote"
+                          }
                           environmentLabel={environmentLabelById.get(thread.environmentId) ?? null}
                           environmentMachine={
                             environmentMachineById.get(thread.environmentId) ?? "server"
