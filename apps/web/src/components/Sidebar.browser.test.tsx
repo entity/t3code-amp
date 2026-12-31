@@ -1703,8 +1703,17 @@ describe("sidebar thread group collapse", () => {
     expect(heading("active").getAttribute("aria-expanded")).toBe("true");
     const active = heading("active");
     const action = active.parentElement!.querySelector<HTMLElement>("[data-sidebar-action-for]")!;
-    await userEvent.hover(active);
+    const count = active.querySelector<HTMLElement>("[data-group-count]")!;
+    const title = active.querySelector<HTMLElement>("span[dir]")!;
     const arrow = active.querySelector("svg")!;
+    const width = title.offsetWidth;
+    expect(getComputedStyle(count).opacity).toBe("1");
+    await userEvent.hover(active);
+    expect(getComputedStyle(count).opacity).toBe("0");
+    expect(title.offsetWidth).toBe(width);
+    expect(arrow.getBoundingClientRect().right).toBeLessThanOrEqual(
+      count.getBoundingClientRect().left,
+    );
     expect(arrow.getBoundingClientRect().right).toBeLessThanOrEqual(
       action.getBoundingClientRect().left,
     );

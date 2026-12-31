@@ -497,7 +497,10 @@ svg.lucide {
     color: var(--sidebar-muted-foreground);
   }
   [data-thread-item] + li:has(> [data-thread-group]) {
-    margin-block-start: 0.625rem;
+    margin-block-start: 0.375rem;
+  }
+  li:has(> [data-thread-group]) + [data-thread-item] {
+    margin-block-start: -0.25rem;
   }
   [data-thread-group],
   [data-project-folder] {
@@ -513,6 +516,16 @@ svg.lucide {
     flex: 1;
     height: 1px;
     background: var(--sidebar-border);
+  }
+  [data-thread-group] {
+    column-gap: 0.375rem;
+  }
+  [data-thread-group]::after {
+    margin-inline: -0.125rem;
+  }
+  [data-thread-group] > [data-group-count] {
+    order: 2;
+    flex-shrink: 0;
   }
   [data-thread-group] > svg:first-child {
     order: 1;

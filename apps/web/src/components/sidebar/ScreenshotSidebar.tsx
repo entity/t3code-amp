@@ -201,7 +201,7 @@ export function ScreenshotSidebar() {
                             : collapsed.filter((item) => item !== name),
                         )
                       }
-                      className="flex h-full min-w-0 flex-1 cursor-pointer items-center gap-2 rounded-md ps-1.5 pe-9 text-left text-sm font-medium hover:bg-sidebar-row-hover"
+                      className="flex h-full min-w-0 flex-1 cursor-pointer items-center gap-2 rounded-md ps-1.5 pe-2.5 text-left text-sm font-medium hover:bg-sidebar-row-hover"
                     >
                       <ChevronDownIcon
                         className={cn("size-3 shrink-0 text-icon-muted", !expanded && "-rotate-90")}
@@ -215,7 +215,10 @@ export function ScreenshotSidebar() {
                           <PullRequestGlyph.pullRequest className="size-3" />1
                         </span>
                       )}
-                      <span className="min-w-3 text-center text-xs font-normal text-secondary-label tabular-nums">
+                      <span
+                        data-group-count=""
+                        className="min-w-3 text-center text-xs font-normal text-secondary-label tabular-nums"
+                      >
                         1
                       </span>
                     </button>
