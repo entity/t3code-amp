@@ -1306,6 +1306,9 @@ it("hides real messages and the composer in screenshot mode and restores the dra
   await insertText("Unsent private notes");
   const layout = () =>
     [
+      "[data-slot=sidebar-inner]",
+      "[data-thread-browser]",
+      "[data-slot=sidebar-content]",
       "[data-thread-rail]",
       "[data-chat-header]",
       "[data-slot=composer-host]",
@@ -1328,10 +1331,37 @@ it("hides real messages and the composer in screenshot mode and restores the dra
     await expect
       .element(page.getByText("Nice. Can we keep the keyboard shortcuts too?"))
       .toBeVisible();
-    await expect.element(page.getByText("MapControls.tsx", { exact: true })).toBeVisible();
+    await expect
+      .element(page.getByText("MapControls.tsx", { exact: true }))
+      .not.toBeInTheDocument();
     await expect.element(page.getByText("Polish map controls").first()).toBeVisible();
     expect(layout()).toEqual(originalLayout);
-    await expect.element(page.getByText("AtoBeach", { exact: true })).toBeVisible();
+    const toggle = page.getByRole("button", { name: "Toggle thread details panel" });
+    await userEvent.click(toggle);
+    await vi.waitFor(() =>
+      expect(document.querySelector("[data-thread-details-panel=inline]")).toBeNull(),
+    );
+    await userEvent.click(toggle);
+    await vi.waitFor(() => expect(layout()).toEqual(originalLayout));
+    const group = page.getByRole("button", { name: /^AtoBeach/ });
+    await userEvent.click(group);
+    await expect
+      .element(page.getByText("Improve the beach search filters"))
+      .not.toBeInTheDocument();
+    await userEvent.click(group);
+    const beach = page.getByText("Improve the beach search filters", { exact: true });
+    await expect.element(beach).toBeVisible();
+    const search = page.getByRole("searchbox", { name: "Search threads" });
+    await userEvent.fill(search, "beach");
+    await expect
+      .element(page.getByText("Build contact sheets for film scans"))
+      .not.toBeInTheDocument();
+    await userEvent.click(beach);
+    await expect.element(page.getByText("Can we filter by walking time?")).toBeVisible();
+    await userEvent.fill(search, "");
+    await userEvent.click(page.getByRole("button", { name: /^Polish map controls/ }));
+    await userEvent.hover(page.getByText("Nice. Can we keep the keyboard shortcuts too?"));
+    await expect.element(page.getByText("AtoBeach", { exact: true }).first()).toBeVisible();
     await expect.element(page.getByText("Personal site", { exact: true })).toBeVisible();
     await expect.element(page.getByText("Beep Boop").first()).toBeVisible();
     await expect.element(page.getByText("Charlie’s MacBook Pro").first()).toBeVisible();

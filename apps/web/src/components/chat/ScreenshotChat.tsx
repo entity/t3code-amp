@@ -1,10 +1,8 @@
 import type { ScopedThreadRef } from "@t3tools/contracts/environment";
-import { useRef, useState } from "react";
+import type { ReactNode, RefObject } from "react";
 import { ChatCanvas } from "./ChatCanvas";
-import { createChatCanvasStore } from "./canvasStore";
+import type { ChatCanvasStore } from "./canvasStore";
 import { ComposerSurface } from "./ComposerSurface";
-import { ThreadDetailsCard } from "./ThreadDetailsCard";
-import { PopoverCreateHandle } from "../ui/popover";
 import mapUrl from "./atlas-map.svg";
 import { useGT } from "gt-react";
 import {
@@ -12,26 +10,20 @@ import {
   ChevronRightIcon,
   EllipsisIcon,
   FolderIcon,
-  FileCodeIcon,
-  GlobeIcon,
   LocateFixedIcon,
   MicIcon,
   MinusIcon,
-  PanelBottomIcon,
-  PanelRightIcon,
   PaperclipIcon,
   PlusIcon,
-  Rows3Icon,
 } from "lucide-react";
 import {
   WorkspaceBreadcrumb,
   WorkspaceBreadcrumbItem,
   WorkspaceBreadcrumbText,
 } from "../WorkspaceBreadcrumb";
-import { sampleTitle, ScreenshotDetails } from "../sidebar/ScreenshotSidebar";
+import { useSampleProject } from "../sidebar/ScreenshotSidebar";
 
 const sample = {
-  project: "Atlas",
   request:
     "Can we tuck the map controls into the bottom right and give the route a little more room?",
   work: "Updated MapControls.tsx · 42s",
@@ -40,7 +32,6 @@ const sample = {
   followUp: "Nice. Can we keep the keyboard shortcuts too?",
   result: "All 8 map tests passed, including the keyboard and touch checks.",
   model: "GPT-5.4 · Medium",
-  server: "localhost:5173",
   shortcuts:
     "Yes. Press `+` or `−` to zoom and `L` to return to your location. The shortcuts only work while the map has focus, so typing in search won’t move it.",
 };
@@ -60,11 +51,21 @@ function MapPreview() {
   );
 }
 
-export function ScreenshotChat({ threadRef }: { threadRef: ScopedThreadRef }) {
-  const [store] = useState(createChatCanvasStore);
-  const [handle] = useState(PopoverCreateHandle);
-  const anchor = useRef<HTMLElement>(null);
+export function ScreenshotChat({
+  threadRef,
+  store,
+  anchor,
+  controls,
+  children,
+}: {
+  threadRef: ScopedThreadRef | null;
+  store: ChatCanvasStore;
+  anchor: RefObject<HTMLElement | null>;
+  controls: ReactNode;
+  children: ReactNode;
+}) {
   const gt = useGT();
+  const selected = useSampleProject();
   return (
     <div className="flex min-h-0 min-w-0 flex-1 flex-col bg-background">
       <header
@@ -75,21 +76,17 @@ export function ScreenshotChat({ threadRef }: { threadRef: ScopedThreadRef }) {
         <WorkspaceBreadcrumb ariaLabel={gt`Thread breadcrumb`} className="flex-1 overflow-clip">
           <WorkspaceBreadcrumbItem className="shrink-0 gap-2 text-muted-foreground">
             <FolderIcon className="size-4" />
-            {sample.project}
+            {selected.name}
           </WorkspaceBreadcrumbItem>
           <WorkspaceBreadcrumbItem current className="min-w-0">
-            <WorkspaceBreadcrumbText>{sampleTitle}</WorkspaceBreadcrumbText>
+            <WorkspaceBreadcrumbText>{selected.thread}</WorkspaceBreadcrumbText>
             <EllipsisIcon aria-hidden className="ml-2 size-3.5 shrink-0 text-muted-foreground" />
           </WorkspaceBreadcrumbItem>
           <li data-new-thread-tab="" className="hidden shrink-0 md:flex">
             <PlusIcon className="size-7 rounded-lg bg-muted p-1.5" />
           </li>
         </WorkspaceBreadcrumb>
-        <div aria-hidden className="flex items-center gap-4 text-muted-foreground">
-          <Rows3Icon className="size-4" />
-          <PanelBottomIcon className="size-4" />
-          <PanelRightIcon className="size-4" />
-        </div>
+        {controls}
       </header>
       <ChatCanvas
         store={store}
@@ -101,25 +98,31 @@ export function ScreenshotChat({ threadRef }: { threadRef: ScopedThreadRef }) {
         <div className="chat-composer-lane min-h-0 flex-1 overflow-y-auto">
           <div className="chat-content-lane flex min-h-full flex-col justify-end gap-6 py-7 text-sm leading-normal">
             <div data-user-message-bubble className="max-w-[85%] self-end rounded-xl px-4 py-3">
-              {sample.request}
+              {selected.request || sample.request}
             </div>
-            <div data-work-divider className="flex items-center gap-1">
-              <span>{sample.work}</span>
-              <ChevronRightIcon className="size-3.5" />
-            </div>
-            <p>{sample.reply}</p>
-            <MapPreview />
-            <div data-user-message-bubble className="max-w-[85%] self-end rounded-xl px-4 py-3">
-              {sample.followUp}
-            </div>
-            <div className="chat-markdown">
-              <p>
-                {sample.shortcuts
-                  .split("`")
-                  .map((part, index) => (index % 2 ? <code key={part}>{part}</code> : part))}
-              </p>
-              <p>{sample.result}</p>
-            </div>
+            {selected.reply ? (
+              <p>{selected.reply}</p>
+            ) : (
+              <>
+                <div data-work-divider className="flex items-center gap-1">
+                  <span>{sample.work}</span>
+                  <ChevronRightIcon className="size-3.5" />
+                </div>
+                <p>{sample.reply}</p>
+                <MapPreview />
+                <div data-user-message-bubble className="max-w-[85%] self-end rounded-xl px-4 py-3">
+                  {sample.followUp}
+                </div>
+                <div className="chat-markdown">
+                  <p>
+                    {sample.shortcuts
+                      .split("`")
+                      .map((part, index) => (index % 2 ? <code key={part}>{part}</code> : part))}
+                  </p>
+                  <p>{sample.result}</p>
+                </div>
+              </>
+            )}
           </div>
         </div>
         <div aria-hidden className="chat-composer-lane w-full pb-2 pt-2">
@@ -134,31 +137,7 @@ export function ScreenshotChat({ threadRef }: { threadRef: ScopedThreadRef }) {
             </ComposerSurface.Host>
           </ComposerSurface.Shell>
         </div>
-        <ThreadDetailsCard
-          threadRef={threadRef}
-          anchor={anchor}
-          handle={handle}
-          contentKey="sample"
-        >
-          {() => (
-            <div className="text-sm text-muted-foreground">
-              <ScreenshotDetails />
-              <div className="mx-4 grid gap-3 border-t py-4 text-sm text-muted-foreground">
-                <div className="flex items-center gap-2">
-                  <GlobeIcon className="size-4" />
-                  {sample.server}
-                </div>
-                <div className="mt-2 border-t pt-4 text-xs">{gt`Changes`}</div>
-                {["MapControls.tsx", "MapCanvas.tsx", "map.test.ts"].map((file) => (
-                  <div key={file} className="flex items-center gap-2">
-                    <FileCodeIcon className="size-4" />
-                    {file}
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-        </ThreadDetailsCard>
+        {children}
       </ChatCanvas>
     </div>
   );

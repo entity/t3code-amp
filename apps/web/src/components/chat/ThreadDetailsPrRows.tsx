@@ -150,6 +150,7 @@ function ThreadDetailsPrRows({
 
 /** Linked pull requests need no repository; only the branch's own pull request comes from git. */
 export function ThreadDetailsThreadPrRows({
+  screenshotMode = false,
   threadRef,
   project,
   branchPr = null,
@@ -159,6 +160,7 @@ export function ThreadDetailsThreadPrRows({
 }: {
   threadRef: ScopedThreadRef;
   project: EnvironmentProject | null;
+  screenshotMode?: boolean;
   branchPr?: VcsStatusResult["pr"];
   branchSourceControlProvider?: VcsStatusResult["sourceControlProvider"];
   onActed?: () => void;
@@ -186,6 +188,16 @@ export function ThreadDetailsThreadPrRows({
           projects.filter((candidate) => candidate.environmentId === threadRef.environmentId),
           parsed,
         ) ?? project);
+  // Only show this frontend's own PRs in public screenshots, including the expanded list.
+  if (
+    screenshotMode &&
+    (!currentLink ||
+      !url?.startsWith("https://github.com/entity/t3code-amp/pull/") ||
+      thread?.pullRequests.some(
+        (link) => !link.url.startsWith("https://github.com/entity/t3code-amp/pull/"),
+      ))
+  )
+    return null;
   if (number === undefined || url === undefined) return null;
   return (
     <ThreadDetailsPrRows
