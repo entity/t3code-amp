@@ -916,6 +916,7 @@ type SidebarThreadRowProps = {
   // Read at click time; a prop would re-render every row on entering or leaving a thread route.
   readOpensPullRequestsInRightPanel: () => boolean;
   jumpLabel: string | null;
+  environmentLocation: "local" | "remote";
   environmentLabel: string | null;
   environmentMachine: EnvironmentMachineKind;
   project: EnvironmentProject | null;
@@ -1688,7 +1689,12 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
               sidebarRowItemFlexClassName(token, titleStretches),
             )}
           >
-            {environmentIcon}
+            <span data-machine-dot={props.environmentLocation} aria-hidden />
+            <span className="sr-only">
+              {props.environmentLocation === "local"
+                ? gt`Local computer`
+                : gt`Remote computer`}{" "}
+            </span>
             <span className="min-w-0 truncate" dir={textDirection(props.environmentLabel)}>
               {props.environmentLabel}
             </span>
@@ -1719,7 +1725,11 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
         return issueBadge;
       case "agents":
         return (
-          <span aria-hidden className="pointer-events-none inline-flex shrink-0 items-center gap-1">
+          <span
+            data-thread-provider=""
+            aria-hidden
+            className="pointer-events-none inline-flex shrink-0 items-center gap-1"
+          >
             {providerIcon}
           </span>
         );
