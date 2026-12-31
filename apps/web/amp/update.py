@@ -44,7 +44,7 @@ def validate(dist):
     assets = re.findall(r'(?:src|href)="(/assets/[^"]+)"', page)
     if not assets or not all((dist / asset[1:]).is_file() for asset in assets):
         raise ValueError("Incomplete web build")
-    if not any("data-thread-rail" in css.read_text() for css in (dist / "assets").glob("*.css")):
+    if not any("--amp-font-sans:" in css.read_text() for css in (dist / "assets").glob("*.css")):
         raise ValueError("Missing Amp styles")
 
 

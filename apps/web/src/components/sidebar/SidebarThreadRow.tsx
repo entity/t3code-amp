@@ -143,6 +143,7 @@ import {
   type SnoozePreset,
 } from "../Sidebar.snooze";
 import { useQuietThreadShell } from "../../state/entities";
+import { ProjectMark } from "./ProjectMark";
 import { ProjectFavicon, type ProjectFaviconProject } from "../ProjectFavicon";
 import { ThreadSearchMatchExcerpt } from "../ThreadSearchMatch";
 import { makeWorkspaceFileDropHandlers } from "../chat/workspaceFileDrop";
@@ -382,6 +383,8 @@ function SidebarThreadTooltip({
           <div className="flex min-w-0 items-center gap-2">
             {project ? (
               <ProjectFavicon
+                monogramTitle=""
+                fallbackIcon={ProjectMark}
                 project={project}
                 fallbackProjects={projectIconFallbacks}
                 className="size-3 shrink-0"
@@ -1583,6 +1586,8 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
   // a fresh element would re-render each one whenever the row does.
   const projectFavicon = props.project ? (
     <ProjectFavicon
+      monogramTitle=""
+      fallbackIcon={ProjectMark}
       project={props.project}
       fallbackProjects={projectIconFallbacks}
       className={cn(
@@ -2025,6 +2030,8 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
               >
                 {props.project ? (
                   <ProjectFavicon
+                    monogramTitle=""
+                    fallbackIcon={ProjectMark}
                     project={props.project}
                     fallbackProjects={projectIconFallbacks}
                     className="size-4"
@@ -2568,6 +2575,8 @@ export const SidebarSearchResultRow = memo(function SidebarSearchResultRow(props
       >
         {props.project ? (
           <ProjectFavicon
+            monogramTitle=""
+            fallbackIcon={ProjectMark}
             project={props.project}
             fallbackProjects={projectIconFallbacks}
             className={cn(

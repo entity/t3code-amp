@@ -81,17 +81,7 @@ import {
 } from "@t3tools/client-runtime/environment";
 import { resolveListedAncestorThreadRef } from "@t3tools/client-runtime/state/threads";
 
-import {
-  ChevronDownIcon,
-  ListFilterIcon,
-  PlusIcon,
-  XIcon,
-  MessageSquareIcon,
-  SearchIcon,
-  FoldersIcon,
-  SquarePenIcon,
-  EllipsisIcon,
-} from "lucide-react";
+import { ChevronDownIcon, ListFilterIcon, PlusIcon, XIcon } from "lucide-react";
 import {
   memo,
   useEffect,
@@ -129,11 +119,6 @@ import { isMacPlatform } from "~/lib/utils";
 import { readLocalApi } from "../localApi";
 import { configuredHostedAppUrl } from "../hostedPairing";
 import { useSidebarPendingFileDropStore } from "../sidebarPendingFileDropStore";
-import {
-  ScreenshotSidebar,
-  ScreenshotToggle,
-  useScreenshotMode,
-} from "./sidebar/ScreenshotSidebar";
 import { SidebarFolderDrop } from "./sidebar/SidebarFolderDrop";
 import {
   pickableProjectGroups,
@@ -1027,12 +1012,7 @@ function readRouteThreadKey(router: AnyRouter): string | null {
   return ref === null ? null : scopedThreadKey(ref);
 }
 
-export default function Sidebar(props: { routeReveal: SidebarRouteReveal }) {
-  const screenshotMode = useScreenshotMode();
-  return screenshotMode ? <ScreenshotSidebar /> : <LiveSidebar {...props} />;
-}
-
-function LiveSidebar({ routeReveal }: { routeReveal: SidebarRouteReveal }) {
+export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReveal }) {
   const gt = useGT();
   const messages = useMessages();
   const excludedIds = useUiStateStore((store) => store.sidebarExcludedEnvironmentIds);
@@ -1556,20 +1536,26 @@ function LiveSidebar({ routeReveal }: { routeReveal: SidebarRouteReveal }) {
   });
 
   const setThreadGroups = useSetThreadGroups();
-  const { outlines, groupOutlines, groupOutlinesByGroup, toggleGroup, orderedThreadKeys } =
-    useSidebarOutlines({
-      sections: [
-        ["pinned", pinnedThreads],
-        ["active", projectFolders === null ? activeThreads : []],
-        ["working", workingShelfExpanded ? visibleWorkingThreads : []],
-        ["snoozed", snoozedShelfExpanded ? visibleSnoozedThreads : []],
-        ["settled", settledShelfExpanded ? renderedSettledThreads : []],
-      ],
-      routeKey: routeRowThreadKey,
-      threadKeys: allOrderedThreadKeys,
-      settledThreads,
-      loadedThreads: threads,
-    });
+  const {
+    outlines,
+    groupOutlines,
+    groupOutlinesByGroup,
+    toggleGroup,
+    groupVisibilityKey,
+    orderedThreadKeys,
+  } = useSidebarOutlines({
+    sections: [
+      ["pinned", pinnedThreads],
+      ["active", projectFolders === null ? activeThreads : []],
+      ["working", workingShelfExpanded ? visibleWorkingThreads : []],
+      ["snoozed", snoozedShelfExpanded ? visibleSnoozedThreads : []],
+      ["settled", settledShelfExpanded ? renderedSettledThreads : []],
+    ],
+    routeKey: routeRowThreadKey,
+    threadKeys: allOrderedThreadKeys,
+    settledThreads,
+    loadedThreads: threads,
+  });
   const pinnedByGroup = pinnedThreadsByGroup(threads);
   const groupPinTargets = (outline: Parameters<typeof SidebarThreadGroup>[0]["outline"]) =>
     threadGroupPinTargets(
@@ -2566,8 +2552,7 @@ function LiveSidebar({ routeReveal }: { routeReveal: SidebarRouteReveal }) {
             key,
             section,
             group,
-            // A collapsed group keeps the open thread's row, so the user can see where they are.
-            ...(outline.collapsed && key !== routeRowThreadKey ? { hidden: true } : {}),
+            ...(outline.collapsed ? { hidden: true } : {}),
           },
         ];
       });
@@ -2652,6 +2637,7 @@ function LiveSidebar({ routeReveal }: { routeReveal: SidebarRouteReveal }) {
   // Cache on both fields so layout-key changes trigger the effect even when animate is unchanged.
   const listMotionPass = { layoutKey: listMotionLayoutKey, animate: listMotionAnimate };
   const shelfLayoutKey = [
+    groupVisibilityKey,
     workingShelfExpanded,
     snoozedShelfExpanded,
     settledShelfExpanded,
@@ -2661,7 +2647,7 @@ function LiveSidebar({ routeReveal }: { routeReveal: SidebarRouteReveal }) {
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- records moved rows and updates list motion after each layout-affecting commit
   useLayoutEffect(() => {
     shiftGuardRef.current?.update();
-    // Expanding a shelf or hiding the empty state shifts offsets even for stationary rows.
+    // Group and shelf toggles change visibility immediately. Fading removed rows would overlap the next heading.
     const shelvesUnchanged = previousShelfLayoutKeyRef.current === shelfLayoutKey;
     previousShelfLayoutKeyRef.current = shelfLayoutKey;
     listMotionRef.current?.update(listMotionPass.animate && shelvesUnchanged);
@@ -3807,62 +3793,6 @@ function LiveSidebar({ routeReveal }: { routeReveal: SidebarRouteReveal }) {
   return (
     <SidebarFolderDrop>
       <SidebarChromeHeader isElectron={isElectron} />
-      {!isMobile && (
-        <div data-thread-rail="" role="group" aria-label={gt`Thread navigation`}>
-          <Button
-            variant="ghost"
-            size="icon-xl"
-            aria-label={gt`Threads`}
-            title={gt`Threads`}
-            aria-pressed={!isSearchingThreads}
-            onClick={() => {
-              clearThreadSearch();
-              scrollSidebarToTop(sidebarContentRef.current);
-            }}
-          >
-            <MessageSquareIcon />
-          </Button>
-          <Button
-            variant="ghost"
-            size="icon-xl"
-            aria-label={gt`Search threads`}
-            title={gt`Search threads`}
-            aria-pressed={isSearchingThreads}
-            onClick={() => threadSearchInputRef.current?.focus()}
-          >
-            <SearchIcon />
-          </Button>
-          <Button
-            variant="ghost"
-            size="icon-xl"
-            aria-label={gt`Add project`}
-            title={gt`Add project`}
-            onClick={openAddProjectCommandPalette}
-          >
-            <FoldersIcon />
-          </Button>
-          <Button
-            variant="ghost"
-            size="icon-xl"
-            aria-label={gt`New thread in project`}
-            title={gt`New thread in project`}
-            onClick={() => openCommandPalette({ open: "new-thread-in" })}
-          >
-            <SquarePenIcon />
-          </Button>
-          <Button
-            variant="ghost"
-            size="icon-xl"
-            aria-label={gt`Project filters`}
-            title={gt`Project filters`}
-            disabled={projects.length === 0 && excludedIds.length === 0}
-            onClick={() => projectScopeTriggerRef.current?.click()}
-          >
-            <EllipsisIcon />
-          </Button>
-          <ScreenshotToggle />
-        </div>
-      )}
       <SidebarContent
         ref={sidebarContentRef}
         className={cn(
@@ -4170,9 +4100,7 @@ function LiveSidebar({ routeReveal }: { routeReveal: SidebarRouteReveal }) {
                           }
                           thread={thread}
                           variant={rowVariant}
-                          lastInGroup={
-                            outline?.collapsed === true || outline?.members.at(-1) === thread
-                          }
+                          lastInGroup={outline?.members.at(-1) === thread}
                           followsGroupDrag={outline !== undefined && outline === draggedOutline}
                           dragInGroup={
                             dragState?.activeKey === threadKey && !isContextDrag

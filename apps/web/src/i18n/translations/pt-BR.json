@@ -13100,11 +13100,8 @@
   "7411bdeb7cecff5d": ["Desconectar todos os outros clientes em ", ["environment"], "?"],
   "a3ba97233cdeb61c": ["Desconectar todos os outros clientes em ", ["count"], " ambientes?"],
   "5effc6199cade99e": ["Os vínculos de outras máquinas param de funcionar: ", ["machines"], "."],
-  "56ad031a98f30f23": "Navegação de conversas",
-  "c0b5a1b929ce04a3": "Filtros de projeto",
   "4bd9df4080e15570": "Computador local",
   "64b647e54aa9c7c5": "Computador remoto",
   "82ec992e7ac95017": "Nova conversa no projeto atual",
-  "262e571c9b1a5719": "Nova conversa no projeto",
-  "a96d9ad116f6f81c": "Usar barra lateral e cabeçalho de exemplo para capturas de tela"
+  "262e571c9b1a5719": "Nova conversa no projeto"
 }

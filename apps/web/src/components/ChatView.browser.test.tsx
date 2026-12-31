@@ -1,3 +1,5 @@
+import appCss from "../index.css?inline";
+import ampCss from "../ampcode.css?inline";
 import {
   scopeProjectRef,
   scopeThreadRef,
@@ -1280,31 +1282,81 @@ it("leaves a deleted thread's link when the environment has no other threads", a
   expect(await leftDeletedThread.promise).toBe("/");
 });
 
-it("swaps private navigation for sample rows and restores the same thread", async () => {
-  const thread = { ...threadWithHistory("private-thread", 1), title: "Private roadmap" };
+it("keeps the scrollbar below the title bar when the canvas overflows slightly", async () => {
+  using stack = new DisposableStack();
+  const style = document.createElement("style");
+  style.textContent =
+    appCss +
+    ampCss +
+    "[data-chat-column] { position: relative; } [data-chat-column]::after { content: ''; position: absolute; top: 100%; height: 2px; width: 1px; }";
+  document.head.append(style);
+  stack.defer(() => style.remove());
+  const thread = threadWithHistory("scroll-test", 22);
   using _environment = installFakeEnvironment([thread]);
   await page.viewport(1400, 900);
   await using _app = await openApp(`/${ENVIRONMENT_ID}/${thread.id}`);
-  const camera = page
-    .getByRole("button", {
-      name: "Use sample sidebar and header for screenshots",
-    })
-    .first();
-  const title = page.getByRole("button", { name: "Thread actions for Private roadmap" });
+  const column = document.querySelector<HTMLElement>("[data-chat-column]")!;
+  const timeline = column.querySelector<HTMLElement>(".messages-timeline-scroll")!;
+  const header = column.querySelector<HTMLElement>("[data-chat-header]")!;
+  await vi.waitFor(() => expect(timeline.scrollHeight).toBeGreaterThan(timeline.clientHeight));
+  expect(column.scrollHeight).toBeGreaterThan(column.clientHeight);
+  expect(column.offsetWidth).toBe(column.clientWidth);
+  expect(getComputedStyle(column).overflowY).toBe("hidden");
+  expect(timeline.getBoundingClientRect().top).toBe(header.getBoundingClientRect().bottom);
+  timeline.scrollTop = 0;
+  timeline.scrollTop = 100;
+  expect(timeline.scrollTop).toBe(100);
+});
+
+it("preserves the chat layout and draft after using the sidebar menu and toggling details", async () => {
+  using stack = new DisposableStack();
+  const style = document.createElement("style");
+  style.textContent = appCss + ampCss;
+  document.head.append(style);
+  stack.defer(() => style.remove());
+  const thread = { ...threadWithHistory("layout-thread", 1), title: "Project roadmap" };
+  using _environment = installFakeEnvironment([thread]);
+  await page.viewport(1400, 900);
+  await using _app = await openApp(`/${ENVIRONMENT_ID}/${thread.id}`);
+  const title = page.getByRole("button", { name: "Thread actions for Project roadmap" });
   await expect.element(title).toBeVisible();
-  await userEvent.click(camera);
-  try {
-    await expect
-      .element(page.getByText("Private roadmap", { exact: true }))
-      .not.toBeInTheDocument();
-    await expect.element(page.getByText("Polish map controls").first()).toBeVisible();
-    await expect.element(page.getByText("Beep Boop").first()).toBeVisible();
-    await expect.element(page.getByText("Charlie’s MacBook Pro").first()).toBeVisible();
-  } finally {
-    await userEvent.click(camera);
-  }
+  const editor = page.getByTestId("composer-editor");
+  const answer = page.getByText("Answer 0 for layout-thread.");
+  await expect.element(answer).toBeVisible();
+  await userEvent.click(editor);
+  await insertText("Unsent notes");
+  const layout = () =>
+    [
+      "[data-slot=sidebar-inner]",
+      "[data-thread-browser]",
+      "[data-slot=sidebar-content]",
+      "[data-sidebar=footer]",
+      "[data-chat-header]",
+      "[data-slot=composer-host]",
+      "[data-thread-details-panel=inline]",
+      "[data-thread-browser] [data-sidebar=group]",
+    ].map((selector) => {
+      const element = document.querySelector(selector);
+      if (!element) throw new Error(selector);
+      const { x, y, width, height } = element.getBoundingClientRect();
+      return { selector, x, y, width, height };
+    });
+  const originalLayout = layout();
+  const more = page.getByRole("button", { name: "More actions", exact: true }).first();
+  await userEvent.click(more);
+  await expect.element(page.getByRole("menuitem", { name: "Add project" })).toBeVisible();
+  await expect.element(page.getByRole("menuitem", { name: "New thread in project" })).toBeVisible();
+  await userEvent.keyboard("{Escape}");
+  const toggle = page.getByRole("button", { name: "Toggle thread details panel" });
+  await userEvent.click(toggle);
+  await vi.waitFor(() =>
+    expect(document.querySelector("[data-thread-details-panel=inline]")).toBeNull(),
+  );
+  await userEvent.click(toggle);
+  await vi.waitFor(() => expect(layout()).toEqual(originalLayout));
   await expect.element(title).toBeVisible();
-  await expect.element(page.getByText("Polish map controls")).not.toBeInTheDocument();
+  await expect.element(answer).toBeVisible();
+  await expect.element(editor).toHaveTextContent("Unsent notes");
 });
 
 it("a delegated thread names its source by the environment's current name in both places", async () => {

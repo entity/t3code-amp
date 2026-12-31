@@ -15,7 +15,6 @@ import {
 } from "@t3tools/client-runtime/state/runtime";
 import { T, useGT, useMessages, Var } from "gt-react";
 import { scratchProjectDefaultLabel } from "@t3tools/client-runtime/state/scratch-project-title";
-import { sampleTitle, useScreenshotMode } from "../sidebar/ScreenshotSidebar";
 import { Button } from "../ui/button";
 import { EllipsisIcon, PlusIcon } from "lucide-react";
 import {
@@ -319,18 +318,6 @@ export const ChatHeader = memo(function ChatHeader({
       />
     </>
   ) : null;
-  const screenshotMode = useScreenshotMode();
-  if (screenshotMode) {
-    return (
-      <WorkspaceBreadcrumb ariaLabel={gt`Thread breadcrumb`} className="flex-1 overflow-clip">
-        <WorkspaceBreadcrumbItem current className="min-w-0">
-          <span aria-hidden data-thread-tab-icon="" />
-          <WorkspaceBreadcrumbText>{sampleTitle}</WorkspaceBreadcrumbText>
-          <EllipsisIcon aria-hidden className="size-3.5 shrink-0 text-muted-foreground" />
-        </WorkspaceBreadcrumbItem>
-      </WorkspaceBreadcrumb>
-    );
-  }
   const titleTooltip = (
     <div className="grid gap-1">
       <div dir={textDirection(activeThreadTitle)}>{activeThreadTitle}</div>
@@ -501,7 +488,6 @@ export const ChatHeader = memo(function ChatHeader({
               </T>
             </span>
           ) : null}
-          <span aria-hidden data-thread-tab-icon="" className="-order-1 hidden md:block" />
         </WorkspaceBreadcrumbItem>
         {onNewThreadInProject && activeProject ? (
           <li data-new-thread-tab="" className="hidden shrink-0 md:flex">

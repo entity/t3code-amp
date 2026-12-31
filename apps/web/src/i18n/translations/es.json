@@ -13140,11 +13140,8 @@
   "7411bdeb7cecff5d": ["¿Cerrar la sesión de los demás clientes en ", ["environment"], "?"],
   "a3ba97233cdeb61c": ["¿Cerrar la sesión de los demás clientes en ", ["count"], " entornos?"],
   "5effc6199cade99e": ["Los vínculos de otros equipos dejan de funcionar: ", ["machines"], "."],
-  "56ad031a98f30f23": "Navegación de hilos",
-  "c0b5a1b929ce04a3": "Filtros de proyecto",
   "4bd9df4080e15570": "Equipo local",
   "64b647e54aa9c7c5": "Equipo remoto",
   "82ec992e7ac95017": "Nuevo hilo en el proyecto actual",
-  "262e571c9b1a5719": "Nuevo hilo en el proyecto",
-  "a96d9ad116f6f81c": "Usar una barra lateral y un encabezado de ejemplo para capturas de pantalla"
+  "262e571c9b1a5719": "Nuevo hilo en el proyecto"
 }
