@@ -244,15 +244,37 @@ svg.lucide {
 }
 
 /* Assistant markdown: AmpCode prose rhythm, inline code, code blocks, and bordered tables */
-.chat-markdown {
-  font-size: 1rem;
+[data-timeline-row-kind] :is(.chat-markdown, [data-user-message-bubble]) {
+  font-size: 0.875rem;
   line-height: 1.5;
+}
+
+[data-timeline-row-kind] .chat-markdown h1 {
+  font-size: 1.25em;
+}
+
+[data-timeline-row-kind] .chat-markdown h2 {
+  font-size: 1.125em;
+}
+
+[data-timeline-row-kind] .chat-markdown h3 {
+  font-size: 1em;
+}
+
+.chat-markdown {
   letter-spacing: -0.004em;
 }
 
-.chat-markdown p {
-  margin-top: 0.7rem;
-  margin-bottom: 0.7rem;
+[data-timeline-row-kind] .chat-markdown p {
+  margin-block: 0.55em;
+}
+
+[data-timeline-row-kind] .chat-markdown > :first-child {
+  margin-top: 0;
+}
+
+[data-timeline-row-kind] .chat-markdown > :last-child {
+  margin-bottom: 0;
 }
 
 .chat-markdown :not(pre) > code {
@@ -620,16 +642,15 @@ svg.lucide {
 [data-work-divider] {
   align-items: center;
   color: var(--muted-foreground);
+  font-size: 0.8125rem;
 }
 [data-work-divider] > button {
   color: inherit;
-  font-size: 0.875rem;
+  font-size: inherit;
 }
 [data-user-message-bubble] {
   background: var(--message-surface);
   color: var(--message-foreground);
-  font-size: 1rem;
-  line-height: 1.5;
 }
 .dark [data-user-message-bubble] {
   background: linear-gradient(110deg, #29312c, #252530);
