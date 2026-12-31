@@ -628,7 +628,11 @@ const selectShellWorktreePath = (shell: EnvironmentThreadShell | null) =>
 
 export default function ChatView(props: ChatViewProps) {
   const screenshotMode = useScreenshotMode();
-  return screenshotMode ? <ScreenshotChat /> : <LiveChatView {...props} />;
+  return screenshotMode ? (
+    <ScreenshotChat threadRef={scopeThreadRef(props.environmentId, props.threadId)} />
+  ) : (
+    <LiveChatView {...props} />
+  );
 }
 
 function LiveChatView(props: ChatViewProps) {

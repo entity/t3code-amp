@@ -1,3 +1,5 @@
+import appCss from "../index.css?inline";
+import ampCss from "../ampcode.css?inline";
 import {
   scopeProjectRef,
   scopeThreadRef,
@@ -1281,6 +1283,11 @@ it("leaves a deleted thread's link when the environment has no other threads", a
 });
 
 it("hides real messages and the composer in screenshot mode and restores the draft", async () => {
+  using stack = new DisposableStack();
+  const style = document.createElement("style");
+  style.textContent = appCss + ampCss;
+  document.head.append(style);
+  stack.defer(() => style.remove());
   const thread = { ...threadWithHistory("private-thread", 1), title: "Private roadmap" };
   using _environment = installFakeEnvironment([thread]);
   await page.viewport(1400, 900);
@@ -1297,6 +1304,20 @@ it("hides real messages and the composer in screenshot mode and restores the dra
   await expect.element(answer).toBeVisible();
   await userEvent.click(editor);
   await insertText("Unsent private notes");
+  const layout = () =>
+    [
+      "[data-thread-rail]",
+      "[data-chat-header]",
+      "[data-slot=composer-host]",
+      "[data-thread-details-panel=inline]",
+      "[data-thread-browser] [data-sidebar=group]",
+    ].map((selector) => {
+      const element = document.querySelector(selector);
+      if (!element) throw new Error(selector);
+      const { x, y, width, height } = element.getBoundingClientRect();
+      return { selector, x, y, width, height };
+    });
+  const originalLayout = layout();
   await userEvent.click(camera);
   try {
     await expect
@@ -1309,6 +1330,7 @@ it("hides real messages and the composer in screenshot mode and restores the dra
       .toBeVisible();
     await expect.element(page.getByText("MapControls.tsx", { exact: true })).toBeVisible();
     await expect.element(page.getByText("Polish map controls").first()).toBeVisible();
+    expect(layout()).toEqual(originalLayout);
     await expect.element(page.getByText("AtoBeach", { exact: true })).toBeVisible();
     await expect.element(page.getByText("Personal site", { exact: true })).toBeVisible();
     await expect.element(page.getByText("Beep Boop").first()).toBeVisible();
