@@ -7,6 +7,8 @@ import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/shell
 import { msg, useGT, useMessages, plural, part as gtPart } from "gt-react";
 import { resolveThreadOrigin } from "@t3tools/client-runtime/thread-origin";
 import { useThreadTitle } from "../state/threadTitles";
+import { ScreenshotChat } from "./chat/ScreenshotChat";
+import { useScreenshotMode } from "./sidebar/ScreenshotSidebar";
 import { ChildThreadApprovals } from "./chat/ChildThreadApprovals";
 import {
   draftRuntimeModeLimitsInstance,
@@ -625,6 +627,11 @@ const selectShellWorktreePath = (shell: EnvironmentThreadShell | null) =>
   shell?.worktreePath ?? null;
 
 export default function ChatView(props: ChatViewProps) {
+  const screenshotMode = useScreenshotMode();
+  return screenshotMode ? <ScreenshotChat /> : <LiveChatView {...props} />;
+}
+
+function LiveChatView(props: ChatViewProps) {
   const gt = useGT();
   const messages = useMessages();
   const {

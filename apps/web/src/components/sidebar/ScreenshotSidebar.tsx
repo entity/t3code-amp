@@ -1,3 +1,4 @@
+import { ProjectMark } from "./ProjectMark";
 import { useGT } from "gt-react";
 import {
   CameraIcon,
@@ -13,8 +14,8 @@ import {
   SettingsIcon,
   ChartNoAxesColumnIcon,
   GiftIcon,
-  OrbitIcon,
-  LayersIcon,
+  MapIcon,
+  UmbrellaIcon,
   FeatherIcon,
   ApertureIcon,
 } from "lucide-react";
@@ -27,7 +28,7 @@ export const useScreenshotMode = create<boolean>(() => false);
 const projects = [
   {
     name: "Atlas",
-    icon: OrbitIcon,
+    icon: MapIcon,
     color: "#59d4be",
     threads: [
       ["Polish map controls", "Beep Boop"],
@@ -36,22 +37,22 @@ const projects = [
     ],
   },
   {
-    name: "Paper Studio",
-    icon: LayersIcon,
+    name: "AtoBeach",
+    icon: UmbrellaIcon,
     color: "#bdabef",
     threads: [
-      ["Refine the type scale", "Charlie’s MacBook Pro"],
-      ["Print preview", "Beep Boop"],
+      ["Beach search filters", "Charlie’s MacBook Pro"],
+      ["Refresh tide cards", "Beep Boop"],
     ],
   },
   {
-    name: "Field Notes",
+    name: "Personal site",
     icon: FeatherIcon,
     color: "#efb76a",
     threads: [
-      ["Organise bookmarks", "Beep Boop"],
-      ["Daily writing prompt", "Charlie’s MacBook Pro"],
-      ["Tidy up the toolbar", "Charlie’s MacBook Pro"],
+      ["Update the about page", "Beep Boop"],
+      ["Publish a new post", "Charlie’s MacBook Pro"],
+      ["Polish photo grid", "Charlie’s MacBook Pro"],
     ],
   },
   {
@@ -70,7 +71,7 @@ export const sampleTitle = projects[0].threads[0][0];
 export function ScreenshotToggle() {
   const gt = useGT();
   const enabled = useScreenshotMode();
-  const label = gt`Use sample sidebar and header for screenshots`;
+  const label = gt`Screenshot mode`;
   return (
     <Button
       variant="ghost"
@@ -142,17 +143,7 @@ export function ScreenshotSidebar() {
                     className="flex gap-2 rounded-lg px-2.5 py-2 text-sm text-sidebar-foreground/80 aria-[current=page]:bg-sidebar-row-selected aria-[current=page]:text-sidebar-foreground"
                     aria-current={title === sampleTitle ? "page" : undefined}
                   >
-                    <svg
-                      className="mt-0.5 size-4 shrink-0"
-                      viewBox="0 0 16 16"
-                      aria-hidden
-                      fill="none"
-                      stroke={color}
-                    >
-                      <circle cx="8" cy="8" r="6.5" />
-                      <ellipse cx="8" cy="8" rx="3" ry="6.5" transform="rotate(-38 8 8)" />
-                      <path d="M2 6q5 6 12 4" />
-                    </svg>
+                    <ProjectMark color={color} className="mt-0.5" />
                     <div className="min-w-0">
                       <div className="truncate">{title}</div>
                       <div className="mt-1 flex items-center gap-1.5 text-xs text-sidebar-muted-foreground">

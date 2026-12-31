@@ -621,14 +621,6 @@ svg.lucide {
   [data-thread-title-chevron][data-thread-origin] {
     color: var(--info);
   }
-  [data-thread-tab-icon] {
-    width: 0.86rem;
-    height: 0.86rem;
-    flex: none;
-    border: 1px solid #da9655;
-    border-radius: 50%;
-    background: repeating-linear-gradient(45deg, transparent 0 4px, #da9655 4px 5px);
-  }
 }
 
 [data-work-divider]::before,
