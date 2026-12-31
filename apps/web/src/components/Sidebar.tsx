@@ -129,6 +129,11 @@ import { isMacPlatform } from "~/lib/utils";
 import { readLocalApi } from "../localApi";
 import { configuredHostedAppUrl } from "../hostedPairing";
 import { useSidebarPendingFileDropStore } from "../sidebarPendingFileDropStore";
+import {
+  ScreenshotSidebar,
+  ScreenshotToggle,
+  useScreenshotMode,
+} from "./sidebar/ScreenshotSidebar";
 import { SidebarFolderDrop } from "./sidebar/SidebarFolderDrop";
 import {
   pickableProjectGroups,
@@ -1022,7 +1027,12 @@ function readRouteThreadKey(router: AnyRouter): string | null {
   return ref === null ? null : scopedThreadKey(ref);
 }
 
-export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReveal }) {
+export default function Sidebar(props: { routeReveal: SidebarRouteReveal }) {
+  const screenshotMode = useScreenshotMode();
+  return screenshotMode ? <ScreenshotSidebar /> : <LiveSidebar {...props} />;
+}
+
+function LiveSidebar({ routeReveal }: { routeReveal: SidebarRouteReveal }) {
   const gt = useGT();
   const messages = useMessages();
   const excludedIds = useUiStateStore((store) => store.sidebarExcludedEnvironmentIds);
@@ -3850,6 +3860,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
           >
             <EllipsisIcon />
           </Button>
+          <ScreenshotToggle />
         </div>
       )}
       <SidebarContent

@@ -1,3 +1,4 @@
+import { ScreenshotDetails, useScreenshotMode } from "../sidebar/ScreenshotSidebar";
 import { useGT } from "gt-react";
 import { workspaceAreaProps } from "../../lib/workspaceFocus";
 import {
@@ -66,6 +67,7 @@ export function ThreadDetailsCard({
   children: (density: "full" | "compact" | "essential") => ReactNode;
 }) {
   const gt = useGT();
+  const screenshotMode = useScreenshotMode();
   const ownerDocument = useOwnerWindow().document;
   const detailsArea = workspaceAreaProps("details", 3, gt`Thread details`);
   const canvas = useChatCanvas();
@@ -160,11 +162,13 @@ export function ThreadDetailsCard({
           : "pointer-events-auto",
       )}
       style={placement ? { maxHeight: height } : undefined}
-      onContextMenu={onContextMenu}
+      onContextMenu={screenshotMode ? undefined : onContextMenu}
       data-thread-details-card
     >
       <ScrollArea scrollFade className="min-h-0">
-        <div ref={setContentElement}>{children(density)}</div>
+        <div ref={setContentElement}>
+          {screenshotMode ? <ScreenshotDetails /> : children(density)}
+        </div>
       </ScrollArea>
     </div>
   );

@@ -1280,6 +1280,33 @@ it("leaves a deleted thread's link when the environment has no other threads", a
   expect(await leftDeletedThread.promise).toBe("/");
 });
 
+it("swaps private navigation for sample rows and restores the same thread", async () => {
+  const thread = { ...threadWithHistory("private-thread", 1), title: "Private roadmap" };
+  using _environment = installFakeEnvironment([thread]);
+  await page.viewport(1400, 900);
+  await using _app = await openApp(`/${ENVIRONMENT_ID}/${thread.id}`);
+  const camera = page
+    .getByRole("button", {
+      name: "Use sample sidebar and header for screenshots",
+    })
+    .first();
+  const title = page.getByRole("button", { name: "Thread actions for Private roadmap" });
+  await expect.element(title).toBeVisible();
+  await userEvent.click(camera);
+  try {
+    await expect
+      .element(page.getByText("Private roadmap", { exact: true }))
+      .not.toBeInTheDocument();
+    await expect.element(page.getByText("Polish map controls").first()).toBeVisible();
+    await expect.element(page.getByText("Beep Boop").first()).toBeVisible();
+    await expect.element(page.getByText("Charlie’s MacBook Pro").first()).toBeVisible();
+  } finally {
+    await userEvent.click(camera);
+  }
+  await expect.element(title).toBeVisible();
+  await expect.element(page.getByText("Polish map controls")).not.toBeInTheDocument();
+});
+
 it("a delegated thread names its source by the environment's current name in both places", async () => {
   // The source was renamed after it delegated, and this client is connected to it.
   const delegated = {
