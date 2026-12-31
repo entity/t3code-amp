@@ -484,6 +484,7 @@ export const ChatHeader = memo(function ChatHeader({
               </T>
             </SharedTooltipTrigger>
           ) : null}
+          <span aria-hidden data-thread-tab-icon="" className="-order-1 hidden md:block" />
         </WorkspaceBreadcrumbItem>
         {onNewThreadInProject && activeProject ? (
           <li data-new-thread-tab="" className="hidden shrink-0 md:flex">
