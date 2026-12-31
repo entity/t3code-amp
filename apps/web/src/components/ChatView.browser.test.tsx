@@ -1299,6 +1299,15 @@ it("a delegated thread names its source by the environment's current name in bot
   await expect
     .element(page.getByText(/^From /), { timeout: 5_000 })
     .toHaveTextContent("From Render scenarios");
+  const title = page.getByRole("button", { name: /^Thread actions for / });
+  const initialWidth = title.element().getBoundingClientRect().width;
+  await userEvent.hover(title);
+  await expect
+    .element(
+      page.getByText("Started by an agent on Render scenarios through a linked environment."),
+    )
+    .toBeVisible();
+  expect(title.element().getBoundingClientRect().width).toBe(initialWidth);
 });
 
 it.each([

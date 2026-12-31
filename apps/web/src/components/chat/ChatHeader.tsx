@@ -27,7 +27,6 @@ import {
 } from "react";
 import { flushSync } from "react-dom";
 import { isTrailingDoubleClick } from "../Sidebar.logic";
-import { Badge } from "../ui/badge";
 import { MiddleTruncate } from "../ui/middle-truncate";
 import { toastManager } from "../ui/toast";
 import { useThreadActionMenu } from "~/hooks/useThreadActionMenu";
@@ -319,6 +318,19 @@ export const ChatHeader = memo(function ChatHeader({
       />
     </>
   ) : null;
+  const titleTooltip = (
+    <div className="grid gap-1">
+      <div dir={textDirection(activeThreadTitle)}>{activeThreadTitle}</div>
+      {activeThreadLinkOrigin ? (
+        <div className="text-xs opacity-80">
+          <T>
+            Started by an agent on <Var>{activeThreadLinkOrigin}</Var> through a linked environment.
+          </T>
+        </div>
+      ) : null}
+    </div>
+  );
+
   return (
     <div
       ref={breadcrumbContainerRef}
@@ -443,13 +455,14 @@ export const ChatHeader = memo(function ChatHeader({
                   className="group/thread-title inline-flex min-w-0 max-w-full cursor-pointer items-center gap-1 rounded-sm text-left focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
                 />
               }
-              label={<div dir={textDirection(activeThreadTitle)}>{activeThreadTitle}</div>}
+              label={titleTooltip}
             >
               <h2 className="min-w-0" dir={textDirection(activeThreadTitle)}>
                 <WorkspaceBreadcrumbText>{activeThreadTitle}</WorkspaceBreadcrumbText>
               </h2>
               <EllipsisIcon
                 aria-hidden
+                data-thread-origin={activeThreadLinkOrigin || undefined}
                 data-thread-title-chevron
                 className="size-3.5 shrink-0 text-muted-foreground"
               />
@@ -463,27 +476,17 @@ export const ChatHeader = memo(function ChatHeader({
                   dir={textDirection(activeThreadTitle)}
                 />
               }
-              label={<div dir={textDirection(activeThreadTitle)}>{activeThreadTitle}</div>}
+              label={titleTooltip}
             >
               <WorkspaceBreadcrumbText>{activeThreadTitle}</WorkspaceBreadcrumbText>
             </SharedTooltipTrigger>
           )}
           {renamingTitle === null && activeThreadLinkOrigin ? (
-            <SharedTooltipTrigger
-              render={<Badge variant="info" size="sm" data-thread-origin="" />}
-              label={
-                <>
-                  <T>
-                    Started by an agent on <Var>{activeThreadLinkOrigin}</Var> through a linked
-                    environment.
-                  </T>
-                </>
-              }
-            >
+            <span className="sr-only">
               <T>
                 From <Var>{activeThreadLinkOrigin}</Var>
               </T>
-            </SharedTooltipTrigger>
+            </span>
           ) : null}
           <span aria-hidden data-thread-tab-icon="" className="-order-1 hidden md:block" />
         </WorkspaceBreadcrumbItem>

@@ -618,14 +618,8 @@ svg.lucide {
   [data-new-thread-tab] {
     order: -1;
   }
-  [data-thread-origin] {
-    display: none;
-  }
-  [data-chat-header]:has([data-thread-origin]) [data-thread-title-chevron] {
+  [data-thread-title-chevron][data-thread-origin] {
     color: var(--info);
-  }
-  [data-chat-header] nav li[aria-current]:is(:hover, :focus-within) [data-thread-origin] {
-    display: inline-flex;
   }
   [data-thread-tab-icon] {
     width: 0.86rem;
