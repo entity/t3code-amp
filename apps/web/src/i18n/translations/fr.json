@@ -13199,10 +13199,8 @@
   "7411bdeb7cecff5d": ["Déconnecter tous les autres clients sur ", ["environment"], " ?"],
   "a3ba97233cdeb61c": ["Déconnecter tous les autres clients sur ", ["count"], " environnements ?"],
   "5effc6199cade99e": ["Les liens d’autres machines cessent de fonctionner : ", ["machines"], "."],
-  "c0b5a1b929ce04a3": "Filtres de projet",
   "4bd9df4080e15570": "Ordinateur local",
   "64b647e54aa9c7c5": "Ordinateur distant",
   "82ec992e7ac95017": "Nouveau fil dans le projet actuel",
-  "262e571c9b1a5719": "Nouveau fil dans le projet",
-  "fe5fb06713a139dd": "Mode capture d’écran"
+  "262e571c9b1a5719": "Nouveau fil dans le projet"
 }

@@ -39,7 +39,6 @@ import { Badge } from "../ui/badge";
 import { Button } from "../ui/button";
 import { Menu, MenuItem, MenuPopup, MenuTrigger } from "../ui/menu";
 import { openCommandPalette } from "../../commandPaletteBus";
-import { ScreenshotToggle } from "./ScreenshotSidebar";
 import {
   SidebarFooter,
   SidebarMenu,
@@ -329,9 +328,6 @@ const SidebarUtilityMenu = memo(function SidebarUtilityMenu() {
             label={gt`Settings`}
             onClick={handleSettingsClick}
           />
-          <SidebarMenuItem className="min-w-0 *:max-w-full">
-            <ScreenshotToggle />
-          </SidebarMenuItem>
           {pullRequestsSupported && !hiddenEntries.includes("pullRequests") ? (
             <SidebarUtilityItem
               icon={<PullRequestGlyph.pullRequest />}

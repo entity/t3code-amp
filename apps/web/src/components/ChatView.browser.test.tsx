@@ -1308,28 +1308,23 @@ it("keeps the scrollbar below the title bar when the canvas overflows slightly",
   expect(timeline.scrollTop).toBe(100);
 });
 
-it("replaces only the left sidebar in screenshot mode", async () => {
+it("preserves the chat layout and draft after using the sidebar menu and toggling details", async () => {
   using stack = new DisposableStack();
   const style = document.createElement("style");
   style.textContent = appCss + ampCss;
   document.head.append(style);
   stack.defer(() => style.remove());
-  const thread = { ...threadWithHistory("private-thread", 1), title: "Private roadmap" };
+  const thread = { ...threadWithHistory("layout-thread", 1), title: "Project roadmap" };
   using _environment = installFakeEnvironment([thread]);
   await page.viewport(1400, 900);
   await using _app = await openApp(`/${ENVIRONMENT_ID}/${thread.id}`);
-  const camera = page
-    .getByRole("button", {
-      name: "Screenshot mode",
-    })
-    .first();
-  const title = page.getByRole("button", { name: "Thread actions for Private roadmap" });
+  const title = page.getByRole("button", { name: "Thread actions for Project roadmap" });
   await expect.element(title).toBeVisible();
   const editor = page.getByTestId("composer-editor");
-  const answer = page.getByText("Answer 0 for private-thread.");
+  const answer = page.getByText("Answer 0 for layout-thread.");
   await expect.element(answer).toBeVisible();
   await userEvent.click(editor);
-  await insertText("Unsent private notes");
+  await insertText("Unsent notes");
   const layout = () =>
     [
       "[data-slot=sidebar-inner]",
@@ -1352,60 +1347,16 @@ it("replaces only the left sidebar in screenshot mode", async () => {
   await expect.element(page.getByRole("menuitem", { name: "Add project" })).toBeVisible();
   await expect.element(page.getByRole("menuitem", { name: "New thread in project" })).toBeVisible();
   await userEvent.keyboard("{Escape}");
-  expect(document.querySelector("[data-sidebar=footer]")?.contains(camera.element())).toBe(true);
-  const composer = editor.element();
-  const details = document.querySelector("[data-thread-details-panel=inline]");
-  const sidebar = () => document.querySelector("[data-thread-browser]")!;
-  expect(sidebar().textContent).toContain("Private roadmap");
-  await userEvent.click(camera);
-  try {
-    expect(sidebar().textContent).not.toContain("Private roadmap");
-    await expect.element(title).toBeVisible();
-    await expect.element(answer).toBeVisible();
-    expect(editor.element()).toBe(composer);
-    expect(document.querySelector("[data-thread-details-panel=inline]")).toBe(details);
-    await expect.element(editor).toHaveTextContent("Unsent private notes");
-    expect(layout()).toEqual(originalLayout);
-    const toggle = page.getByRole("button", { name: "Toggle thread details panel" });
-    await userEvent.click(toggle);
-    await vi.waitFor(() =>
-      expect(document.querySelector("[data-thread-details-panel=inline]")).toBeNull(),
-    );
-    await userEvent.click(toggle);
-    await vi.waitFor(() => expect(layout()).toEqual(originalLayout));
-    const group = page.getByRole("button", { name: /^AtoBeach/ });
-    await userEvent.click(group);
-    await expect
-      .element(page.getByText("Improve the beach search filters"))
-      .not.toBeInTheDocument();
-    await userEvent.click(group);
-    const beach = page.getByText("Improve the beach search filters", { exact: true });
-    await expect.element(beach).toBeVisible();
-    const search = page.getByRole("searchbox", { name: "Search threads" });
-    await userEvent.fill(search, "beach");
-    await expect
-      .element(page.getByText("Build contact sheets for film scans"))
-      .not.toBeInTheDocument();
-    await userEvent.click(beach);
-    await expect.element(answer).toBeVisible();
-    await userEvent.fill(search, "");
-    await userEvent.click(page.getByRole("button", { name: /^Polish map controls/ }));
-    await userEvent.click(beach);
-    await userEvent.hover(answer);
-    expect(editor.element()).toBe(composer);
-    await expect.element(title).toBeVisible();
-    await expect.element(page.getByText("AtoBeach", { exact: true }).first()).toBeVisible();
-    await expect.element(page.getByText("Personal site", { exact: true })).toBeVisible();
-    await expect.element(page.getByText("Beep Boop").first()).toBeVisible();
-    await expect.element(page.getByText("Charlie’s MacBook Pro").first()).toBeVisible();
-  } finally {
-    await userEvent.click(camera);
-  }
+  const toggle = page.getByRole("button", { name: "Toggle thread details panel" });
+  await userEvent.click(toggle);
+  await vi.waitFor(() =>
+    expect(document.querySelector("[data-thread-details-panel=inline]")).toBeNull(),
+  );
+  await userEvent.click(toggle);
+  await vi.waitFor(() => expect(layout()).toEqual(originalLayout));
   await expect.element(title).toBeVisible();
   await expect.element(answer).toBeVisible();
-  await expect.element(editor).toHaveTextContent("Unsent private notes");
-  expect(sidebar().textContent).toContain("Private roadmap");
-  await expect.element(page.getByText("Polish map controls")).not.toBeInTheDocument();
+  await expect.element(editor).toHaveTextContent("Unsent notes");
 });
 
 it("a delegated thread names its source by the environment's current name in both places", async () => {

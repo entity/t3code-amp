@@ -13394,10 +13394,8 @@
   "7411bdeb7cecff5d": ["Alle anderen Clients auf ", ["environment"], " abmelden?"],
   "a3ba97233cdeb61c": ["Alle anderen Clients auf ", ["count"], " Umgebungen abmelden?"],
   "5effc6199cade99e": ["Verknüpfungen von anderen Rechnern funktionieren dann nicht mehr: ", ["machines"], "."],
-  "c0b5a1b929ce04a3": "Projektfilter",
   "4bd9df4080e15570": "Lokaler Computer",
   "64b647e54aa9c7c5": "Remotecomputer",
   "82ec992e7ac95017": "Neuer Thread im aktuellen Projekt",
-  "262e571c9b1a5719": "Neuer Thread im Projekt",
-  "fe5fb06713a139dd": "Screenshot-Modus"
+  "262e571c9b1a5719": "Neuer Thread im Projekt"
 }
