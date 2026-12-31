@@ -401,6 +401,89 @@ svg.lucide {
   box-shadow: none;
 }
 
+/* Keep the drawer and answer field on the same outline while a question is open. */
+[data-slot="composer-host"]:has([data-chat-composer-top-drawer]) {
+  --chat-composer-drawer-inset: 0px;
+  --chat-composer-contrast-outline: var(--amp-composer-border);
+
+  [data-chat-composer-main-surface] {
+    border-start-start-radius: 0;
+    border-start-end-radius: 0;
+    background: var(--amp-composer-bg);
+    box-shadow: none;
+  }
+}
+
+[data-chat-composer-top-drawer] {
+  padding: 0.375rem 0.625rem;
+
+  &::before {
+    background: var(--card);
+    border-color: var(--amp-composer-border);
+    border-radius: 1.15rem 1.15rem 0 0;
+    box-shadow: none;
+    backdrop-filter: none;
+  }
+
+  [data-pending-user-input-toggle] {
+    padding: 0.125rem 0;
+  }
+
+  [data-slot="composer-banner-content"] {
+    padding-inline-start: 0.5rem;
+    font-weight: 500;
+  }
+
+  [data-slot="composer-banner-content"] > :first-child {
+    color: color-mix(in srgb, var(--primary) 70%, var(--foreground));
+  }
+
+  [data-slot="scroll-area-viewport"] > div > div {
+    padding-inline: 0.5rem;
+  }
+
+  [id] > .chat-markdown {
+    color: var(--foreground);
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1.5;
+  }
+
+  [role="group"][aria-labelledby] {
+    margin-inline: -0.5rem;
+
+    > div + div {
+      margin-top: 0.125rem;
+    }
+  }
+
+  [role="group"] > div > button[aria-pressed] {
+    padding-inline: 0.5rem;
+    border-radius: 0.55rem;
+    color: color-mix(in srgb, var(--foreground) 85%, var(--muted-foreground));
+
+    &:enabled:hover {
+      background: var(--accent);
+    }
+
+    &[aria-pressed="true"] {
+      background: color-mix(in srgb, var(--primary) 10%, transparent);
+      color: var(--foreground);
+    }
+
+    &:focus-visible {
+      outline: 1px solid var(--ring);
+      outline-offset: -1px;
+    }
+  }
+
+  kbd {
+    background: transparent;
+    border: 1px solid var(--border);
+    font-size: 0.6875rem;
+  }
+}
+
 .composer-tiptap {
   line-height: 1.56;
 }
