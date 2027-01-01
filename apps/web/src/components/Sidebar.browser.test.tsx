@@ -1707,14 +1707,22 @@ describe("sidebar thread group collapse", () => {
     const title = active.querySelector<HTMLElement>("span[dir]")!;
     const arrow = active.querySelector("svg")!;
     const width = title.offsetWidth;
-    expect(getComputedStyle(count).opacity).toBe("1");
-    await userEvent.hover(active);
-    expect(getComputedStyle(count).opacity).toBe("0");
-    expect(title.offsetWidth).toBe(width);
-    expect(arrow.getBoundingClientRect().right).toBeLessThanOrEqual(
-      count.getBoundingClientRect().left,
+    const shelf = screen.container.querySelector<HTMLElement>(
+      '[data-sidebar-row="shelf:snoozed"]',
+    )!;
+    expect(getComputedStyle(title).fontSize).toBe(getComputedStyle(shelf).fontSize);
+    expect(arrow.getBoundingClientRect().right).toBe(
+      shelf.querySelector("svg")!.getBoundingClientRect().right,
     );
-    expect(arrow.getBoundingClientRect().right).toBeLessThanOrEqual(
+    expect(count.getBoundingClientRect().right).toBeLessThanOrEqual(
+      arrow.getBoundingClientRect().left,
+    );
+    expect(getComputedStyle(arrow).opacity).toBe("1");
+    await userEvent.hover(active);
+    expect(getComputedStyle(arrow).opacity).toBe("0");
+    expect(getComputedStyle(count).opacity).toBe("1");
+    expect(title.offsetWidth).toBe(width);
+    expect(count.getBoundingClientRect().right).toBeLessThanOrEqual(
       action.getBoundingClientRect().left,
     );
     const members = () =>

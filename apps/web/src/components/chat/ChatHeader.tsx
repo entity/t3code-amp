@@ -16,7 +16,7 @@ import {
 import { T, useGT, useMessages, Var } from "gt-react";
 import { scratchProjectDefaultLabel } from "@t3tools/client-runtime/state/scratch-project-title";
 import { Button } from "../ui/button";
-import { EllipsisIcon, PlusIcon } from "lucide-react";
+import { ChevronDownIcon, PlusIcon } from "lucide-react";
 import {
   memo,
   useEffect,
@@ -460,7 +460,7 @@ export const ChatHeader = memo(function ChatHeader({
               <h2 className="min-w-0" dir={textDirection(activeThreadTitle)}>
                 <WorkspaceBreadcrumbText>{activeThreadTitle}</WorkspaceBreadcrumbText>
               </h2>
-              <EllipsisIcon
+              <ChevronDownIcon
                 aria-hidden
                 data-thread-origin={activeThreadLinkOrigin || undefined}
                 data-thread-title-chevron
@@ -490,7 +490,7 @@ export const ChatHeader = memo(function ChatHeader({
           ) : null}
         </WorkspaceBreadcrumbItem>
         {onNewThreadInProject && activeProject ? (
-          <li data-new-thread-tab="" className="hidden shrink-0 md:flex">
+          <li data-new-thread-action="" className="hidden shrink-0 md:flex">
             <Button
               variant="ghost-muted"
               size="icon-sm"

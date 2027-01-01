@@ -397,9 +397,15 @@ export function SidebarThreadGroup(props: {
         )}
       >
         <ChevronDownIcon
-          className={cn("size-3 shrink-0 text-icon-muted", collapsed && "-rotate-90")}
+          className={cn(
+            "size-3 shrink-0 text-icon-muted md:not-any-pointer-coarse:group-has-[[data-sidebar-action-for]:focus-visible]/thread-group:opacity-0 md:not-any-pointer-coarse:group-any-hover/thread-group:opacity-0",
+            collapsed && "-rotate-90",
+            menuOpen && "md:not-any-pointer-coarse:opacity-0",
+          )}
         />
-        {group.icon ? <ThreadGroupIcon icon={group.icon} className="size-4 shrink-0" /> : null}
+        {group.icon ? (
+          <ThreadGroupIcon icon={group.icon} className="size-4 shrink-0 md:size-3.5" />
+        ) : null}
         <SharedTooltipTrigger
           render={
             <span
@@ -435,8 +441,8 @@ export function SidebarThreadGroup(props: {
         <span
           data-group-count=""
           className={cn(
-            "flex min-w-3 justify-center text-xs font-normal text-secondary-label tabular-nums not-any-pointer-coarse:group-has-[[data-sidebar-action-for]:focus-visible]/thread-group:opacity-0 not-any-pointer-coarse:group-any-hover/thread-group:opacity-0",
-            menuOpen && "not-any-pointer-coarse:opacity-0",
+            "flex min-w-3 justify-center text-xs font-normal text-secondary-label tabular-nums max-md:not-any-pointer-coarse:group-has-[[data-sidebar-action-for]:focus-visible]/thread-group:opacity-0 max-md:not-any-pointer-coarse:group-any-hover/thread-group:opacity-0",
+            menuOpen && "max-md:not-any-pointer-coarse:opacity-0",
           )}
         >
           {status ? (
